@@ -160,3 +160,7 @@ and flashing notes. The full ROM job intentionally targets a maintainer-run
 Linux builder labelled `yiuos-builder`: an Android source checkout and its
 outputs need substantially more disk and memory than a standard GitHub-hosted
 runner provides.
+
+## Xperia XA1 — Android 10 native UI preview
+
+For an already-running rooted Resurrection Remix Android 10 installation, see the [experimental native UI module](legacy/xperia-native/README.md). It builds a separate APK, not a flashable ROM, without a full Android build. The existing hinoki Android 8.1 product is unchanged.
