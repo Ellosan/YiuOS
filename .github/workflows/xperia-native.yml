@@ -16,15 +16,21 @@ permissions:
 
 jobs:
   module:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - name: Run device policy and configuration tests
         run: bash legacy/xperia-native/tools/test.sh
       - name: Install Android 10 SDK and build tools
         run: |
-          sdkmanager "platforms;android-29" "build-tools;35.0.0"
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          manager="$sdk/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$manager"
+          "$manager" "platforms;android-29" "build-tools;35.0.0"
+          echo "ANDROID_SDK_ROOT=$sdk" >> "$GITHUB_ENV"
       - name: Fetch Xposed API 82 (compile-only)
         run: |
           mkdir -p "$RUNNER_TEMP/yiu-api"
@@ -35,7 +41,7 @@ jobs:
           echo "XPOSED_API_JAR=$RUNNER_TEMP/yiu-api/api-82.jar" >> "$GITHUB_ENV"
       - name: Compile, sign and verify preview module
         run: bash legacy/xperia-native/tools/build.sh "$RUNNER_TEMP/yiu-dist"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: YiuSystem-Xperia-preview-APK
           path: |
