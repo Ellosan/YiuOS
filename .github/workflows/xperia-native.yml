@@ -1,0 +1,45 @@
+name: YiuOS Xperia native UI preview
+on:
+  push:
+    branches: [main, yiuos/xperia-native]
+    paths:
+      - "legacy/xperia-native/**"
+      - ".github/workflows/xperia-native.yml"
+  pull_request:
+    paths:
+      - "legacy/xperia-native/**"
+      - ".github/workflows/xperia-native.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  module:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run device policy and configuration tests
+        run: bash legacy/xperia-native/tools/test.sh
+      - name: Install Android 10 SDK and build tools
+        run: |
+          sdkmanager "platforms;android-29" "build-tools;35.0.0"
+      - name: Fetch Xposed API 82 (compile-only)
+        run: |
+          mkdir -p "$RUNNER_TEMP/yiu-api"
+          curl --fail --location --retry 3 --proto '=https' \
+            https://api.xposed.info/de/robv/android/xposed/api/82/api-82.jar \
+            -o "$RUNNER_TEMP/yiu-api/api-82.jar"
+          javap -classpath "$RUNNER_TEMP/yiu-api/api-82.jar" de.robv.android.xposed.XposedBridge
+          echo "XPOSED_API_JAR=$RUNNER_TEMP/yiu-api/api-82.jar" >> "$GITHUB_ENV"
+      - name: Compile, sign and verify preview module
+        run: bash legacy/xperia-native/tools/build.sh "$RUNNER_TEMP/yiu-dist"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: YiuSystem-Xperia-preview-APK
+          path: |
+            ${{ runner.temp }}/yiu-dist/YiuSystem-Xperia-0.1-preview.apk
+            ${{ runner.temp }}/yiu-dist/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
