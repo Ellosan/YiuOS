@@ -1,6 +1,6 @@
 # YiuOS on the Xperia XA1 and Mi A3: stage 1, bootable bases
 
-Status: draft, awaiting owner approval.
+Status: approved by the owner on 2026-12-24, with the privacy rules below added.
 
 ## Intent
 
@@ -18,7 +18,8 @@ the systems it will run on.
 1. **Bases (this document):** YiuOS boots on the Mi A3 (Android 16) and the
    XA1 (Android 10).
 2. **Interface:** the YiuOS look on both phones.
-3. **XA1 on Android 13:** a kernel trial can start once the Android 10 build
+3. **Yiu Store:** an app store for apps made by the owner. It gets its own design.
+4. **XA1 on Android 13:** a kernel trial can start once the Android 10 build
    boots. It does not wait for stage 2 to finish.
 
 ## Approaches considered for the XA1
@@ -34,6 +35,31 @@ the systems it will run on.
 - A flashable, YiuOS-branded build for each phone, made by a repeatable script.
 - Backup, install and recovery instructions for each phone.
 - A hardware checklist filled in from the real phones.
+
+## Privacy rules (owner requirement: no Google, no tracking)
+
+Android itself is written largely by Google, so "no Google" means no Google
+apps, no Google services and no background contact with Google servers.
+
+- Building with Google apps (`WITH_GMS`) is an error.
+- Nothing in YiuOS collects usage data, and no analytics are added.
+- Background connections are changed as follows:
+
+| Purpose | Stock Android | YiuOS |
+| --- | --- | --- |
+| Internet connection check | google.com, gstatic.com, googleapis.com | captiveportal.kuketz.de |
+| Time | time.android.com | pool.ntp.org |
+| Backup DNS | 8.8.8.8 | 9.9.9.9 (Quad9) |
+| Browser home, search, suggestions | google.com | DuckDuckGo, suggestions off |
+| GPS assistance | supl.google.com (built into the XA1's GPS program) | blocked |
+
+- `/system/etc/hosts` also blocks common app trackers and Google's background
+  hosts. It does not block websites a person chooses to open.
+- Trade-offs: the first GPS fix can take longer. The connection check, time and
+  DNS servers belong to third parties, which see the phone's IP address.
+- A build with a Google app or service in its file list fails.
+- Network traffic from a freshly installed phone is checked before the privacy
+  rules are called done. Settings in source code are not proof.
 
 ## Not in this stage
 
@@ -79,9 +105,10 @@ the systems it will run on.
 
 - The current cloud session (15 GB RAM, 60 GB free disk) cannot build a full
   ROM. It can run script, manifest and app checks.
-- Full builds need Crave or a Linux PC. The repository's current guidance is
-  32 GB RAM, with about 180 GB disk for the old XA1 build and 400 GB for
-  Android 16.
+- Full builds run on a friend's Windows 11 PC with 32 GB RAM and just over
+  500 GB free, using Windows' built-in Linux (WSL2). Give WSL2 28 GB of memory
+  and 32 GB of swap. Source code must be on the Linux disk, not under `/mnt`.
+- Build one phone at a time. Both source trees may not fit together.
 - Development builds use test keys. Release keys stay outside git.
 - Order on each phone: back up, confirm the way back to the current system,
   start the new recovery, then install. Installing YiuOS over Resurrection

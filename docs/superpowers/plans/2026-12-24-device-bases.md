@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Produce YiuOS-branded, flashable builds for the Mi A3 (Android 16) and Xperia XA1 (Android 10) with one command on a borrowed Linux PC.
+**Goal:** Produce YiuOS-branded, flashable builds for the Mi A3 (Android 16) and Xperia XA1 (Android 10) with one command on a borrowed Windows 11 PC (WSL2).
 
 **Architecture:** Each phone has a manifest and an entry in a small device table. `adapt.py` edits the synced device sources to use YiuOS; `build-rom.sh` checks the PC, syncs, adapts, builds in a container and collects the results. Everything except the full build is tested here and in CI.
 
@@ -18,6 +18,7 @@
 - Do not touch the `yiuos/xperia-native` branch.
 - XA1 builds exclude DeviceInfoHW, KernelAdiutor, DuckDuckGo and the built-in `su`.
 - XA1 stage 1 ships the LineageOS launcher: Android 10 recents depend on it. Yiu Home is removed.
+- No Google apps, services or background servers; no tracking. Values are in the spec's privacy table.
 - A ROM is "working" only after the phone checklist is filled in.
 
 ## Review Focus
@@ -59,7 +60,7 @@ self.assertEqual(DEVICES["hinoki"].lunch, "yiuos_hinoki-userdebug")
 self.assertEqual(DEVICES["laurel_sprout"].branch, "lineage-23.2")
 self.assertEqual(DEVICES["laurel_sprout"].lunch, "yiuos_laurel_sprout-bp4a-userdebug")
 self.assertEqual((hinoki.min_disk_gib, hinoki.min_ram_gib), (200, 16))
-self.assertEqual((laurel.min_disk_gib, laurel.min_ram_gib), (400, 32))
+self.assertEqual((laurel.min_disk_gib, laurel.min_ram_gib), (400, 24))
 # every kejlo523 project in the hinoki manifest:
 self.assertRegex(project.get("revision"), r"^[0-9a-f]{40}$")
 self.assertIn("vendor/lineage", hinoki_paths)
@@ -125,6 +126,18 @@ self.assertTrue(desc.startswith("720 240 60\n"))
 - [ ] **Step 4:** Re-run. Expected: OK.
 - [ ] **Step 5:** Commit: `Move the XA1 product to Android 10`.
 
+### Task 3b: Privacy
+
+**Files:** Create `overlay/privacy/{common,android10,android16}/`, `config/privacy.mk`, `tools/devices/hosts-block.txt`, `tools/devices/check_privacy.py` and `tests/devices/test_privacy.py`. Modify `config/common.mk`, `config/common_mobile_full.mk`, `overlay/common/frameworks/base/core/res/res/values/config.xml`, `legacy/hinoki/yiuos_hinoki.mk` and `adapt.py`.
+
+**Interfaces:** Produces `check_privacy.find_forbidden(product_out: pathlib.Path) -> list[str]`; CLI `check_privacy.py PRODUCT_OUT` exits 1 and lists offending paths. `adapt()` also appends `hosts-block.txt` to `system/core/rootdir/etc/hosts` for both devices.
+
+- [ ] **Step 1: Write failing tests** that parse the overlays and assert every value in the spec's privacy table for each Android version, that no overlay value contains `google`, `gstatic` or `8.8.8.8`, that `WITH_GMS=true` is an error, that `common.mk` sets no `clientidbase`, that `supl.google.com` is blocked but `www.google.com` is not, and that `find_forbidden` reports `GmsCore`, `Phonesky` and `GoogleServicesFramework` but not an ordinary app.
+- [ ] **Step 2:** Run. Expected: FAIL.
+- [ ] **Step 3:** Implement with resource names taken from the real sources: `config_ntpServer` on Android 10, `config_ntpServers` on Android 16, and `config_captive_portal_*` in NetworkStack on both.
+- [ ] **Step 4:** Re-run. Expected: OK.
+- [ ] **Step 5:** Commit: `Remove Google services and trackers`.
+
 ### Task 4: One-command builder
 
 **Files:** Create `tools/devices/build-rom.sh`, `tools/devices/build-inside.sh`, `ci/builder/Dockerfile`, `tests/devices/test_build_rom.py`. Delete `ci/hinoki/`.
@@ -135,8 +148,10 @@ self.assertTrue(desc.startswith("720 240 60\n"))
 
 ```python
 def test_low_disk_stops(self): ...        # exit 1; stderr contains "400" and "disk"
-def test_low_ram_stops(self): ...         # exit 1; stderr contains "32" and "RAM"
+def test_low_ram_stops(self): ...         # exit 1; stderr contains "24" and "RAM"
 def test_space_in_path_stops(self): ...   # exit 1; stderr contains "space"
+def test_windows_drive_stops(self): ...   # /mnt/c/x: exit 1; stderr contains "Linux disk"
+def test_low_swap_stops(self): ...        # laurel_sprout needs RAM + swap >= 48 GiB; stderr contains "swap"
 def test_unknown_device_stops(self): ...  # exit 2
 def test_missing_docker_stops(self): ...  # exit 1; stderr contains "Docker"
 def test_check_does_not_start_docker_run(self): ...
@@ -162,7 +177,7 @@ def test_check_does_not_start_docker_run(self): ...
 
 - [ ] **Step 1:** Confirm from the LineageOS wiki the Mi A3's required stock firmware and its install steps. Record the source link and date.
 - [ ] **Step 2:** Write each guide in this order: confirm the model, back up, prepare the way back, check `SHA256SUMS` and the codename in the filename, start the new recovery, install, first boot, recover from a failed boot. The Mi A3 guide covers its A/B layout, where recovery is part of `boot`. The XA1 guide states that Resurrection Remix data is erased and that dual SIM is incomplete.
-- [ ] **Step 3:** Add the spec's hardware checklist to each guide, every item marked `untested`.
+- [ ] **Step 3:** Add the spec's hardware checklist to each guide, every item marked `untested`, plus the network traffic check. Write `docs/devices/build-pc.md` for Windows 11.
 - [ ] **Step 4:** Commit: `Add install guides and hardware checklists`.
 
 ### Task 7: Real builds and phone tests (needs people)
