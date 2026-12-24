@@ -12,7 +12,8 @@ fi
 
 sed -i \
     -e 's|vendor/lineage/build|vendor/yiuos/build|g' \
-    build/make/envsetup.sh
+    build/make/envsetup.sh \
+    build/make/core/pathmap.mk
 
 sed -i \
     -e 's|vendor/lineage/config/BoardConfigLineage.mk|vendor/yiuos/config/BoardConfigYiuOS.mk|g' \

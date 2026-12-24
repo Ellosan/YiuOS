@@ -33,7 +33,8 @@ class BuildInsideTest(unittest.TestCase):
         make = self.source / "build/make"
         (make / "core").mkdir(parents=True)
         (make / "target/product/gsi").mkdir(parents=True)
-        (make / "envsetup.sh").write_text("")
+        (make / "envsetup.sh").touch()
+        (make / "core/pathmap.mk").write_text("")
         (make / "core/config.mk").write_text("")
         (make / "target/product/gsi/Android.bp").write_text("")
         (self.source / "build/envsetup.sh").write_text(ENVSETUP)

@@ -81,6 +81,11 @@ else
   bash "${vendor}/tools/apply-yiuos-buildsystem.sh"
 fi
 python3 "${TOOLS}/adapt.py" "${codename}" "${source_dir}"
+if [[ ! -d vendor/lineage ]]; then
+  # A leftover reference can switch a feature off without an error.
+  echo "References to the replaced vendor/lineage folder (should be none):"
+  grep -rnI --include='*.mk' --include='*.bp' 'vendor/lineage/' build device hardware || true
+fi
 
 product_out="${source_dir}/out/target/product/${codename}"
 rm -f -- "${product_out}"/*-"${codename}".zip

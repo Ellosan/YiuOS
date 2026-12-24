@@ -88,6 +88,9 @@ def untick_statistics(edits):
 
 
 def adapt_hinoki(edits):
+    # Without this, a yiuos_ product silently loses the kernel and recovery settings.
+    edits.replace("build/make/envsetup.sh", '"^lineage_"', '"^yiuos_"')
+    edits.replace("build/make/envsetup.sh", "s/^lineage_//g", "s/^yiuos_//g")
     edits.replace("device/sony/hinoki/device.mk", HINOKI_APPS,
                   "PRODUCT_PACKAGES += \\\n    HinokiBusyBox\n")
     edits.replace("device/sony/mt6757-common/BoardConfigCommon.mk",

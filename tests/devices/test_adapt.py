@@ -1,5 +1,6 @@
 import pathlib
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -70,6 +71,15 @@ class AdaptTest(unittest.TestCase):
             text = (root / name).read_text()
             self.assertIn("=\n                myPageBundle.containsKey(KEY_SEND_METRICS) && ", text)
             self.assertNotIn("!myPageBundle.containsKey(KEY_SEND_METRICS)", text)
+
+    def test_hinoki_product_gets_the_phone_build_settings(self):
+        # LineageOS only adds its kernel and recovery settings for names it knows.
+        root = self.tree("hinoki")
+        adapt("hinoki", root)
+        script = (f"source '{root}/build/make/envsetup.sh'; gettop() {{ echo /x; }}; "
+                  "get_build_var() { :; }; check_product yiuos_hinoki; echo $LINEAGE_BUILD")
+        result = subprocess.run(["bash", "-c", script], capture_output=True, text=True)
+        self.assertEqual(result.stdout.strip(), "hinoki", result.stderr)
 
     def test_hinoki_has_no_lineage_updater(self):
         root = self.tree("hinoki")

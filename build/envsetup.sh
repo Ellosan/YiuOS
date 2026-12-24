@@ -18,6 +18,9 @@ function check_product()
         YIUOS_BUILD=
     fi
     export YIUOS_BUILD
+    # LineageOS's build/make adds its kernel, recovery and sepolicy settings only
+    # when this is set.
+    export LINEAGE_BUILD="$YIUOS_BUILD"
 
         TARGET_PRODUCT=$1 \
         TARGET_RELEASE=$2 \
