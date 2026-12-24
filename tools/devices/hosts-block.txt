@@ -6,6 +6,8 @@
 0.0.0.0 connectivitycheck.android.com
 0.0.0.0 time.android.com
 0.0.0.0 time.google.com
+# LineageOS usage statistics
+0.0.0.0 stats.lineageos.org
 # Usage and advertising trackers inside apps
 0.0.0.0 app-measurement.com
 0.0.0.0 app-measurement-cn.com

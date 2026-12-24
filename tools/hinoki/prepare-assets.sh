@@ -23,11 +23,14 @@ command -v zip >/dev/null 2>&1 || {
 
 find "${GENERATED}" -mindepth 1 -maxdepth 1 ! -name .gitignore -exec rm -rf -- {} +
 
-OVERLAY="${GENERATED}/overlay/frameworks/base/core/res/res/drawable-nodpi"
-mkdir -p "${OVERLAY}"
-cp \
-  "${YIUOS_ROOT}/overlay/common/frameworks/base/core/res/res/drawable-nodpi/default_wallpaper.png" \
-  "${OVERLAY}/default_wallpaper.png"
+# The base ships one wallpaper per screen density, and Android prefers a density
+# match over nodpi, so every one of them has to be replaced.
+RES="frameworks/base/core/res/res"
+for size in nodpi hdpi xhdpi xxhdpi xxxhdpi sw600dp-nodpi sw720dp-nodpi large-notouch; do
+  mkdir -p "${GENERATED}/overlay/${RES}/drawable-${size}"
+  cp "${YIUOS_ROOT}/overlay/common/${RES}/drawable-nodpi/default_wallpaper.png" \
+    "${GENERATED}/overlay/${RES}/drawable-${size}/default_wallpaper.png"
+done
 
 WORK="$(mktemp -d)"
 trap 'rm -rf -- "${WORK}"' EXIT

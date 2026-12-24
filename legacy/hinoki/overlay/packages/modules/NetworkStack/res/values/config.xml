@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Checks whether the internet works. Android uses Google when these are empty. -->
+<resources>
+    <string name="config_captive_portal_http_url" translatable="false">http://captiveportal.kuketz.de/generate_204</string>
+    <string name="config_captive_portal_https_url" translatable="false">https://captiveportal.kuketz.de/generate_204</string>
+    <string-array name="config_captive_portal_fallback_urls" translatable="false">
+        <item>http://captiveportal.kuketz.de/generate_204</item>
+    </string-array>
+</resources>

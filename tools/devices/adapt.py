@@ -20,7 +20,12 @@ HINOKI_APPS = """PRODUCT_PACKAGES += \\
 """
 LAUREL = "device/xiaomi/laurel_sprout"
 LAUREL_TREES = ("device/xiaomi/laurel_sprout", "device/xiaomi/sm6125-common",
-                "hardware/xiaomi", "vendor/xiaomi/laurel_sprout")
+                "hardware/xiaomi", "vendor/xiaomi/laurel_sprout",
+                "vendor/xiaomi/sm6125-common")
+
+
+SETUP = ("packages/apps/SetupWizard/src/org/lineageos/setupwizard/"
+         "LineageSettingsActivity.java")
 
 
 class AdaptError(Exception):
@@ -76,11 +81,20 @@ def block_hosts(edits):
         edits.texts[HOSTS] = f"{text.rstrip()}\n\n{HOSTS_MARK}\n{block}"
 
 
+def untick_statistics(edits):
+    # The first-boot screen ticks "send usage data to LineageOS" by default.
+    edits.replace(SETUP, "!myPageBundle.containsKey(KEY_SEND_METRICS) ||",
+                  "myPageBundle.containsKey(KEY_SEND_METRICS) &&")
+
+
 def adapt_hinoki(edits):
     edits.replace("device/sony/hinoki/device.mk", HINOKI_APPS,
                   "PRODUCT_PACKAGES += \\\n    HinokiBusyBox\n")
     edits.replace("device/sony/mt6757-common/BoardConfigCommon.mk",
                   "WITH_SU := true", "WITH_SU := false")
+    # It asks LineageOS's server for updates, which YiuOS builds never get.
+    edits.replace("vendor/lineage/config/common.mk",
+                  "    LineageSetupWizard \\\n    Updater\n", "    LineageSetupWizard\n")
 
 
 def adapt_laurel_sprout(edits):
@@ -107,6 +121,7 @@ def adapt(codename, root):
         raise AdaptError(f"unknown device: {codename}")
     edits = Edits(pathlib.Path(root))
     ADAPTERS[codename](edits)
+    untick_statistics(edits)
     block_hosts(edits)
     return edits.write()
 

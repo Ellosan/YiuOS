@@ -6,4 +6,5 @@
   <project name="LineageOS/android_kernel_xiaomi_sm6125" path="kernel/xiaomi/sm6125" remote="github" revision="lineage-23.2" />
   <project name="LineageOS/android_hardware_xiaomi" path="hardware/xiaomi" remote="github" revision="lineage-23.2" />
   <project name="TheMuppets/proprietary_vendor_xiaomi_laurel_sprout" path="vendor/xiaomi/laurel_sprout" remote="github" revision="lineage-23.2" />
+  <project name="TheMuppets/proprietary_vendor_xiaomi_sm6125-common" path="vendor/xiaomi/sm6125-common" remote="github" revision="lineage-23.2" />
 </manifest>

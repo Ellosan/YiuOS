@@ -10,12 +10,8 @@ PRODUCT_SOURCE_ROOT_DIRS += -prebuilts/misc/protobuf_vendorcompat
 
 PRODUCT_BRAND ?= YiuOS
 
-ifeq ($(PRODUCT_GMS_CLIENTID_BASE),)
-PRODUCT_PRODUCT_PROPERTIES += \
-    ro.com.google.clientidbase=android-google
-else
-PRODUCT_PRODUCT_PROPERTIES += \
-    ro.com.google.clientidbase=$(PRODUCT_GMS_CLIENTID_BASE)
+ifeq ($(WITH_GMS),true)
+    $(error YiuOS does not include Google apps. Unset WITH_GMS)
 endif
 
 ifeq ($(PRODUCT_IS_ATV),true)
@@ -158,11 +154,7 @@ PRODUCT_PACKAGES += \
 endif
 
 PRODUCT_PACKAGES += \
-    LineageSettingsProvider \
-    Updater
-
-PRODUCT_COPY_FILES += \
-    vendor/yiuos/prebuilt/common/etc/init/init.yiuos-updater.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/init.yiuos-updater.rc
+    LineageSettingsProvider
 
 # Config
 PRODUCT_PACKAGES += \
@@ -304,4 +296,3 @@ include vendor/yiuos/config/version.mk
 -include vendor/yiuos-priv/keys/keys.mk
 
 -include $(WORKSPACE)/build_env/image-auto-bits.mk
--include vendor/yiuos/config/partner_gms.mk

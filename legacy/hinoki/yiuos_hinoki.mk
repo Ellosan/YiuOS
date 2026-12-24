@@ -1,10 +1,9 @@
-# YiuOS for Sony Xperia XA1 (hinoki).
+# YiuOS for Sony Xperia XA1 (hinoki), on LineageOS 17.1 (Android 10).
 #
-# The available hinoki hardware stack is based on Android 8.1, so this product
-# deliberately inherits the proven LineageOS 15.1 device configuration rather
-# than pretending that the Android 16 vendor tree can boot on the MT6757.
+# The build fingerprint comes from the inherited product: Sony's proprietary
+# files expect the stock one.
 
-$(call inherit-product, device/sony/hinoki/lineage.mk)
+$(call inherit-product, device/sony/hinoki/lineage_hinoki.mk)
 $(call inherit-product, vendor/yiuos/legacy/hinoki/product.mk)
 
 PRODUCT_NAME := yiuos_hinoki
@@ -12,9 +11,3 @@ PRODUCT_DEVICE := hinoki
 PRODUCT_BRAND := YiuOS
 PRODUCT_MODEL := Xperia XA1
 PRODUCT_MANUFACTURER := Sony
-
-PRODUCT_BUILD_PROP_OVERRIDES += \
-    PRODUCT_NAME=hinoki \
-    PRIVATE_BUILD_DESC="YiuOS-hinoki 8.1.0 OPM7 userdebug"
-
-BUILD_FINGERPRINT := YiuOS/hinoki/hinoki:8.1.0/OPM7/yiuos:userdebug/test-keys

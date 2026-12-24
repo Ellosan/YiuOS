@@ -178,4 +178,10 @@
 
     <!-- Whether glanceable hub is enabled by default. -->
     <bool name="config_glanceableHubEnabledByDefault">true</bool>
+
+    <!-- Android's defaults for these are Google servers. -->
+    <string-array name="config_ntpServers" translatable="false">
+        <item>ntp://pool.ntp.org</item>
+    </string-array>
+    <string name="config_default_dns_server" translatable="false">9.9.9.9</string>
 </resources>

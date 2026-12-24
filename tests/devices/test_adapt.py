@@ -61,6 +61,23 @@ class AdaptTest(unittest.TestCase):
             self.assertTrue(hosts.startswith("127.0.0.1       localhost\n"))
             self.assertIn("\n0.0.0.0 supl.google.com\n", hosts)
 
+    def test_statistics_box_starts_unticked(self):
+        name = ("packages/apps/SetupWizard/src/org/lineageos/setupwizard/"
+                "LineageSettingsActivity.java")
+        for codename in ("hinoki", "laurel_sprout"):
+            root = self.tree(codename)
+            adapt(codename, root)
+            text = (root / name).read_text()
+            self.assertIn("=\n                myPageBundle.containsKey(KEY_SEND_METRICS) && ", text)
+            self.assertNotIn("!myPageBundle.containsKey(KEY_SEND_METRICS)", text)
+
+    def test_hinoki_has_no_lineage_updater(self):
+        root = self.tree("hinoki")
+        adapt("hinoki", root)
+        text = (root / "vendor/lineage/config/common.mk").read_text()
+        self.assertNotRegex(text, r"(?m)^    Updater\b")
+        self.assertIn("    LineageSetupWizard\n\n", text)
+
     def test_second_run_changes_nothing(self):
         for codename in ("hinoki", "laurel_sprout"):
             root = self.tree(codename)

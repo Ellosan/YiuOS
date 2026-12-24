@@ -19,4 +19,11 @@
     <!-- Configuration for including DHCP client hostname option -->
     <bool name="config_dhcp_client_hostname">true</bool>
 
+    <!-- Checks whether the internet works. Android uses Google when these are empty. -->
+    <string name="config_captive_portal_http_url" translatable="false">http://captiveportal.kuketz.de/generate_204</string>
+    <string name="config_captive_portal_https_url" translatable="false">https://captiveportal.kuketz.de/generate_204</string>
+    <string-array name="config_captive_portal_fallback_urls" translatable="false">
+        <item>http://captiveportal.kuketz.de/generate_204</item>
+    </string-array>
+
 </resources>

@@ -50,7 +50,7 @@ class ManifestTest(unittest.TestCase):
         self.assertEqual(set(found), {
             "device/xiaomi/laurel_sprout", "device/xiaomi/sm6125-common",
             "kernel/xiaomi/sm6125", "hardware/xiaomi",
-            "vendor/xiaomi/laurel_sprout"})
+            "vendor/xiaomi/laurel_sprout", "vendor/xiaomi/sm6125-common"})
         self.assertEqual({p.get("revision") for p in found.values()}, {"lineage-23.2"})
 
 
