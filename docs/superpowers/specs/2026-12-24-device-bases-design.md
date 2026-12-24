@@ -10,7 +10,7 @@ YiuOS should be one MiOS-style system (not a MIUI lookalike) on two phones:
 - Xiaomi Mi A3, `laurel_sprout`, M1906F9SH (global)
 
 No confirmed MiOS screenshots were found, so the interface will be original
-work. The interface gets its own design (stage 2). This document covers only
+work. The interface gets [its own design](2026-12-24-interface-and-apps-design.md) (stage 2). This document covers only
 the systems it will run on.
 
 ## Order of work
@@ -18,7 +18,7 @@ the systems it will run on.
 1. **Bases (this document):** YiuOS boots on the Mi A3 (Android 16) and the
    XA1 (Android 10).
 2. **Interface:** the YiuOS look on both phones.
-3. **Yiu Store:** an app store for apps made by the owner. See [its design](2026-12-24-yiu-store-design.md).
+3. **Yiu Store:** an app store with the owner's apps, F-Droid and IzzyOnDroid. See [its design](2026-12-24-yiu-store-design.md).
 4. **XA1 on Android 13:** a kernel trial can start once the Android 10 build
    boots. It does not wait for stage 2 to finish.
 
