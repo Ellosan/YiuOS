@@ -18,7 +18,7 @@ the systems it will run on.
 1. **Bases (this document):** YiuOS boots on the Mi A3 (Android 16) and the
    XA1 (Android 10).
 2. **Interface:** the YiuOS look on both phones.
-3. **Yiu Store:** an app store for apps made by the owner. It gets its own design.
+3. **Yiu Store:** an app store for apps made by the owner. See [its design](2026-12-24-yiu-store-design.md).
 4. **XA1 on Android 13:** a kernel trial can start once the Android 10 build
    boots. It does not wait for stage 2 to finish.
 
@@ -37,6 +37,9 @@ the systems it will run on.
 - A hardware checklist filled in from the real phones.
 
 ## Privacy rules (owner requirement: no Google, no tracking)
+
+The owner clarified on 2026-12-24 that this is about Google tools that track people.
+Google fonts are fine.
 
 Android itself is written largely by Google, so "no Google" means no Google
 apps, no Google services and no background contact with Google servers.
