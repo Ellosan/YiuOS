@@ -105,7 +105,7 @@ validated.
 
 ## Calls made without asking the owner
 
-- The Mi A3 is first in line for builds because its base is officially
-  maintained; XA1 preparation can run alongside it.
+- The Mi A3 is first in line for builds because LineageOS hosts sources
+  for it on the Android version YiuOS uses; XA1 preparation can run alongside it.
 - The upstream extras (Device Info HW, Kernel Adiutor, DuckDuckGo) and the
   built-in `su` are left out of the YiuOS XA1 build.
