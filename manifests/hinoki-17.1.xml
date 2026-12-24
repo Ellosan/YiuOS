@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copied from Kejlo523/android_hinoki_manifest at d3eda66 (V27). -->
+<!-- Device-specific source revisions used for the 2026-09-21 V27 build. -->
+<manifest>
+    <remote name="kejlo523" fetch="https://github.com/Kejlo523/" />
+
+    <remove-project name="LineageOS/android_build" />
+    <remove-project name="LineageOS/android_external_wpa_supplicant_8" />
+    <remove-project name="LineageOS/android_frameworks_av" />
+    <remove-project name="LineageOS/android_frameworks_base" />
+    <remove-project name="LineageOS/android_frameworks_opt_telephony" />
+    <remove-project name="LineageOS/android_hardware_interfaces" />
+    <remove-project name="LineageOS/android_hardware_ril" />
+    <remove-project name="LineageOS/android_packages_apps_Snap" />
+    <remove-project name="LineageOS/android_prebuilts_gcc_linux-x86_aarch64_aarch64-linux-android-4.9" />
+    <remove-project name="LineageOS/android_prebuilts_gcc_linux-x86_arm_arm-linux-androideabi-4.9" />
+    <remove-project name="platform/prebuilts/gcc/linux-x86/x86/x86_64-linux-android-4.9" />
+    <remove-project name="LineageOS/android_system_ca-certificates" />
+    <remove-project name="LineageOS/android_system_core" />
+    <remove-project name="LineageOS/android_system_extras" />
+    <remove-project name="LineageOS/android_system_sepolicy" />
+    <remove-project name="LineageOS/android_vendor_lineage" />
+
+    <project name="android_build" path="build/make" remote="kejlo523" revision="052bd7e368459334187d9d0af469c819bffb7eb2">
+        <copyfile src="core/root.mk" dest="Makefile" />
+        <linkfile src="CleanSpec.mk" dest="build/CleanSpec.mk" />
+        <linkfile src="buildspec.mk.default" dest="build/buildspec.mk.default" />
+        <linkfile src="core" dest="build/core" />
+        <linkfile src="envsetup.sh" dest="build/envsetup.sh" />
+        <linkfile src="target" dest="build/target" />
+        <linkfile src="tools" dest="build/tools" />
+    </project>
+    <project name="android_external_wpa_supplicant_8" path="external/wpa_supplicant_8" remote="kejlo523" revision="20593189965275b3083e81006551fd551ccaed40" />
+    <project name="android_frameworks_av" path="frameworks/av" remote="kejlo523" revision="ff02732217586bee95f19ac401b1133d821c7213" />
+    <project name="android_frameworks_base" path="frameworks/base" remote="kejlo523" revision="aac70f519c943fcf7538097b2f6da98b55600b9b" />
+    <project name="android_frameworks_opt_telephony" path="frameworks/opt/telephony" remote="kejlo523" revision="1f16013964eaa3f14b0de483fb3d958c168f425e" />
+    <project name="android_hardware_interfaces" path="hardware/interfaces" remote="kejlo523" revision="8ace480d75540b6bf8cfd0f0629b6bfbb692fafe" />
+    <project name="android_hardware_ril" path="hardware/ril" remote="kejlo523" revision="43807aa0515347746e2b0725c3ef7fc24c090190" />
+    <project name="android_packages_apps_Snap" path="packages/apps/Snap" remote="kejlo523" revision="edd377fe4c12a55af0b4089eea8df3eeca965e9e" />
+    <project name="android_prebuilts_gcc_linux-x86_aarch64_aarch64-linux-android-4.9" path="prebuilts/gcc/linux-x86/aarch64/aarch64-linux-android-4.9" remote="kejlo523" revision="6fd0bf241c85cce85efeae7713a4093f35b78116" />
+    <project name="android_prebuilts_gcc_linux-x86_arm_arm-linux-androideabi-4.9" path="prebuilts/gcc/linux-x86/arm/arm-linux-androideabi-4.9" remote="kejlo523" revision="fb606bbf1704f948a3af31766123cb5d877186ba" />
+    <project name="android_prebuilts_gcc_linux-x86_x86_x86_64-linux-android-4.9" path="prebuilts/gcc/linux-x86/x86/x86_64-linux-android-4.9" remote="kejlo523" revision="1d8e5847316525d5a645f5b40f97fff0e5dd46f3" />
+    <project name="android_system_ca-certificates" path="system/ca-certificates" remote="kejlo523" revision="94a4a6dd9e5ea086c7ce327ebdeea28438e3ab5b" />
+    <project name="android_system_core" path="system/core" remote="kejlo523" revision="79c315140f50dd311c6bc934c8c2b4e7dfa2aaf7" />
+    <project name="android_system_extras" path="system/extras" remote="kejlo523" revision="d2b2ad62f3aebf016a09e631ec4b934efa479270" />
+    <project name="android_system_sepolicy" path="system/sepolicy" remote="kejlo523" revision="3fa3d1e4472171c6ecc32342e27e318438ad6f77" />
+    <project name="android_vendor_lineage" path="vendor/lineage" remote="kejlo523" revision="774aba4bd7021da80291d99b40279881f6117630" />
+
+    <project name="android_device_sony_hinoki" path="device/sony/hinoki" remote="kejlo523" revision="8fa5aa75b9fff5a7f9b49475fbe33e5b914bc1a9" />
+    <project name="android_device_sony_mt6757-common" path="device/sony/mt6757-common" remote="kejlo523" revision="489af7e3004c2a2441eddbd394d653c6fc04a934" />
+    <project name="android_kernel_sony_mt6757" path="kernel/sony/mt6757" remote="kejlo523" revision="7d74b28506bdaf4c025b602b6a50ad58f017ed5a" />
+    <project name="android_vendor_sony_mt6757-common" path="vendor/sony/mt6757-common" remote="kejlo523" revision="aec41b19273406382927af8ca4fcf283997ec7c8" />
+</manifest>

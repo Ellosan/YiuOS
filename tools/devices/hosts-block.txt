@@ -1,0 +1,24 @@
+# Background hosts only. Websites that people open are not blocked here.
+# GPS assistance, built into some phones' GPS programs
+0.0.0.0 supl.google.com
+# Connection checks and time
+0.0.0.0 connectivitycheck.gstatic.com
+0.0.0.0 connectivitycheck.android.com
+0.0.0.0 time.android.com
+0.0.0.0 time.google.com
+# Usage and advertising trackers inside apps
+0.0.0.0 app-measurement.com
+0.0.0.0 app-measurement-cn.com
+0.0.0.0 firebaselogging-pa.googleapis.com
+0.0.0.0 firebaselogging.googleapis.com
+0.0.0.0 crashlyticsreports-pa.googleapis.com
+0.0.0.0 google-analytics.com
+0.0.0.0 www.google-analytics.com
+0.0.0.0 ssl.google-analytics.com
+0.0.0.0 googleads.g.doubleclick.net
+0.0.0.0 pagead2.googlesyndication.com
+0.0.0.0 app.adjust.com
+0.0.0.0 t.appsflyer.com
+0.0.0.0 api.mixpanel.com
+0.0.0.0 data.mistat.xiaomi.com
+0.0.0.0 tracking.miui.com
