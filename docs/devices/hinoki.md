@@ -74,7 +74,11 @@ This proves what the phone contacts, instead of trusting the settings.
    router or computer that can list DNS lookups (for example Pi-hole).
 2. Restart the phone and leave it alone for 24 hours, then open the browser once.
 3. Look for names ending in `google.com`, `gstatic.com`, `googleapis.com`,
-   `android.com` or `lineageos.org`. Record every one.
+   `android.com`, `lineageos.org`, `qualcomm.com`, `sonymobile.com` or
+   `mediatek.com`. Record every one.
+
+Names ending in `-dnsotls-ds.metric.gstatic.com` are Android testing encrypted
+DNS. They stop when Private DNS is set to Off.
 
 Expected names: `captiveportal.kuketz.de` (is the internet working?),
 `pool.ntp.org` (time), `duckduckgo.com` (after opening the browser)

@@ -23,6 +23,22 @@ LAUREL_TREES = ("device/xiaomi/laurel_sprout", "device/xiaomi/sm6125-common",
                 "hardware/xiaomi", "vendor/xiaomi/laurel_sprout",
                 "vendor/xiaomi/sm6125-common")
 
+XIAOMI_VENDOR = "vendor/xiaomi/sm6125-common/sm6125-common-vendor.mk"
+# Qualcomm's usage reporting: its app, its background programs and their start-up
+# files. libqcc_file_agent stays because the GPS time program is linked to it.
+QUALCOMM_REPORTING = ("init.qdmastats.rc:", "vendor.qti.hardware.qccvndhal@1.0-service.rc:",
+                      "    QCC-TR-UI ", "    vendor.qti.hardware.qccvndhal@1.0-service ",
+                      "    qcc-trd ")
+QCC_HAL = """    <hal format="hidl">
+        <name>vendor.qti.hardware.qccvndhal</name>
+        <transport>hwbinder</transport>
+        <fqname>@1.0::IQccvndhal/qccvndhal</fqname>
+    </hal>
+"""
+SONY_VENDOR = "vendor/sony/mt6757-common/mt6757-common-vendor.mk"
+# Sony's diagnostics collector. The two small services beside it stay, because
+# other Sony programs may wait for them, but they have nothing left to report to.
+SONY_DIAGNOSTICS = ("vendor/bin/idd-logreader:", "vendor/bin/iddd:", "security/idd_report.pem:")
 
 SETUP = ("packages/apps/SetupWizard/src/org/lineageos/setupwizard/"
          "LineageSettingsActivity.java")
@@ -54,6 +70,20 @@ class Edits:
             self.texts[name] = text.replace(old, new)
         elif new not in text:
             raise AdaptError(f"{name} changed upstream: cannot find {old.splitlines()[0]!r}")
+
+    def drop_lines(self, name, parts):
+        """Remove the one list line containing each part, and note it at the end."""
+        for part in parts:
+            text = self.read(name)
+            note = f"# YiuOS removed: {part.strip()}\n"
+            if note in text:
+                continue
+            lines = text.splitlines(keepends=True)
+            found = [line for line in lines if part in line]
+            if len(found) != 1 or not found[0].endswith("\\\n"):
+                raise AdaptError(f"{name} changed upstream: cannot remove {part.strip()!r}")
+            lines.remove(found[0])
+            self.texts[name] = "".join(lines).rstrip("\n") + "\n" + note
 
     def move(self, old, new):
         if (self.root / new).is_file() and not (self.root / old).exists():
@@ -93,6 +123,9 @@ def adapt_hinoki(edits):
     edits.replace("build/make/envsetup.sh", "s/^lineage_//g", "s/^yiuos_//g")
     edits.replace("device/sony/hinoki/device.mk", HINOKI_APPS,
                   "PRODUCT_PACKAGES += \\\n    HinokiBusyBox\n")
+    # Without this, USB debugging trusts any computer without asking.
+    edits.replace("device/sony/mt6757-common/mt6757.mk", "ro.adb.secure=0", "ro.adb.secure=1")
+    edits.drop_lines(SONY_VENDOR, SONY_DIAGNOSTICS)
     edits.replace("device/sony/mt6757-common/BoardConfigCommon.mk",
                   "WITH_SU := true", "WITH_SU := false")
     # It asks LineageOS's server for updates, which YiuOS builds never get.
@@ -106,6 +139,9 @@ def adapt_laurel_sprout(edits):
     for name in (product, f"{LAUREL}/AndroidProducts.mk"):
         edits.replace(name, "lineage_laurel_sprout", "yiuos_laurel_sprout")
     edits.replace(product, "vendor/lineage/", "vendor/yiuos/")
+    edits.drop_lines(XIAOMI_VENDOR, QUALCOMM_REPORTING)
+    edits.replace("device/xiaomi/sm6125-common/manifest.xml", QCC_HAL,
+                  "    <!-- YiuOS removed Qualcomm's usage reporting service. -->\n")
     for tree in LAUREL_TREES:
         for path in sorted((edits.root / tree).rglob("*")):
             name = path.relative_to(edits.root).as_posix()

@@ -1,9 +1,11 @@
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "tools/devices"))
@@ -87,6 +89,43 @@ class AdaptTest(unittest.TestCase):
         text = (root / "vendor/lineage/config/common.mk").read_text()
         self.assertNotRegex(text, r"(?m)^    Updater\b")
         self.assertIn("    LineageSetupWizard\n\n", text)
+
+    def test_laurel_has_no_qualcomm_usage_reporting(self):
+        root = self.tree("laurel_sprout")
+        adapt("laurel_sprout", root)
+        product = (root / "vendor/xiaomi/sm6125-common/sm6125-common-vendor.mk").read_text()
+        code = re.sub(r"(?m)^#.*", "", product)
+        for name in ("QCC-TR-UI", "qcc-trd", "init.qdmastats.rc", "qccvndhal@1.0-service"):
+            self.assertNotIn(name, code)
+        # The GPS time program is linked to this library.
+        self.assertIn("libqcc_file_agent", code)
+        manifest = root / "device/xiaomi/sm6125-common/manifest.xml"
+        names = [node.text for node in ET.parse(manifest).iter("name")]
+        self.assertNotIn("vendor.qti.hardware.qccvndhal", names)
+        self.assertIn("vendor.qti.hardware.qseecom", names)
+
+    def test_hinoki_has_no_sony_diagnostics_collector(self):
+        root = self.tree("hinoki")
+        adapt("hinoki", root)
+        text = (root / "vendor/sony/mt6757-common/mt6757-common-vendor.mk").read_text()
+        code = re.sub(r"(?m)^#.*", "", text)
+        for name in ("bin/iddd:", "idd-logreader", "idd_report.pem"):
+            self.assertNotIn(name, code)
+        self.assertIn("vendor.semc.system.idd@1.0-service", code)
+
+    def test_hinoki_asks_before_trusting_a_computer(self):
+        root = self.tree("hinoki")
+        adapt("hinoki", root)
+        text = (root / "device/sony/mt6757-common/mt6757.mk").read_text()
+        self.assertIn("    ro.adb.secure=1\n", text)
+        self.assertNotIn("ro.adb.secure=0", text)
+
+    def test_unknown_tracker_layout_stops_the_build(self):
+        root = self.tree("laurel_sprout")
+        path = root / "vendor/xiaomi/sm6125-common/sm6125-common-vendor.mk"
+        path.write_text(path.read_text().replace("    qcc-trd \\\n", ""))
+        with self.assertRaisesRegex(AdaptError, "qcc-trd"):
+            adapt("laurel_sprout", root)
 
     def test_second_run_changes_nothing(self):
         for codename in ("hinoki", "laurel_sprout"):

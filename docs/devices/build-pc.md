@@ -57,7 +57,8 @@ bash ~/YiuOS/tools/devices/build-rom.sh laurel_sprout ~/yiuos-build
 
 The first command only checks the PC. The second downloads the source and builds,
 and takes many hours. If it stops, run the same command again: it continues with
-what it already has. For the XA1, use `hinoki` instead of `laurel_sprout`.
+what it already has. Keep the Ubuntu window open while it runs; closing it or
+pressing Ctrl+C stops the build. For the XA1, use `hinoki` instead of `laurel_sprout`.
 
 The files appear in `~/yiuos-build/output/<codename>/`. To open that folder in
 Windows, run `explorer.exe ~/yiuos-build/output` in Ubuntu.
@@ -73,6 +74,15 @@ rm -rf ~/yiuos-build/laurel_sprout
 ```
 
 Windows does not get this space back by itself, though Ubuntu can reuse it for
-the other phone. To return all of it to Windows, run
+the other phone. The check counts that space when it can find Ubuntu's disk file.
+If it says there is too little disk and mentions `YIUOS_WSL_DISK`, search `C:` in
+Windows for `ext4.vhdx`, then give its place in Linux form and run the command
+again:
+
+```bash
+export YIUOS_WSL_DISK="/mnt/c/Users/YOUR-NAME/AppData/Local/wsl/LONG-ID/ext4.vhdx"
+```
+
+To return all of it to Windows, run
 `wsl --unregister Ubuntu-24.04` in PowerShell. **That deletes everything inside
 Ubuntu.**

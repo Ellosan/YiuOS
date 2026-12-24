@@ -54,18 +54,45 @@ free_on() {
 free_kib="$(free_on "${existing}")"
 # WSL2 reports the largest size its virtual disk may reach, so also ask the
 # Windows drive that holds it. Set YIUOS_WINDOWS_DRIVE if that is not C:.
+disk_hint=""
 windows_drive="${YIUOS_WINDOWS_DRIVE:-}"
 if [[ -z "${windows_drive}" && -d /mnt/c ]] && grep -qi microsoft /proc/version; then
   windows_drive=/mnt/c
 fi
 if [[ -n "${windows_drive}" ]]; then
   windows_free_kib="$(free_on "${windows_drive}")"
+  # Windows keeps space that Ubuntu has freed, but Ubuntu can use it again: the
+  # size of Ubuntu's disk file minus what is in use inside it.
+  wsl_disk="${YIUOS_WSL_DISK:-}"
+  if [[ -z "${wsl_disk}" ]]; then
+    shopt -s nullglob
+    wsl_disks=("${windows_drive}"/Users/*/AppData/Local/Packages/*Ubuntu*/LocalState/ext4.vhdx
+      "${windows_drive}"/Users/*/AppData/Local/wsl/*/ext4.vhdx)
+    shopt -u nullglob
+    if (( ${#wsl_disks[@]} == 1 )); then
+      wsl_disk="${wsl_disks[0]}"
+    fi
+  fi
+  if [[ -n "${wsl_disk}" ]]; then
+    [[ -f "${wsl_disk}" ]] || fail "YIUOS_WSL_DISK is not a file: ${wsl_disk}"
+    read -r disk_bytes disk_blocks < <(stat -c '%s %b' "${wsl_disk}")
+    disk_kib=$((disk_bytes / 1024))
+    if (( disk_blocks / 2 < disk_kib )); then
+      disk_kib=$((disk_blocks / 2))
+    fi
+    used_kib="$(df -Pk "${existing}" | awk 'NR == 2 { print $3 }')"
+    if (( disk_kib > used_kib )); then
+      windows_free_kib=$((windows_free_kib + disk_kib - used_kib))
+    fi
+  else
+    disk_hint=" If Ubuntu has free space from an earlier build, see YIUOS_WSL_DISK in docs/devices/build-pc.md."
+  fi
   if (( windows_free_kib < free_kib )); then
     free_kib="${windows_free_kib}"
   fi
 fi
 (( free_kib >= need_disk * GIB_KIB )) ||
-  fail "${codename} needs ${need_disk} GiB of free disk; found $((free_kib / GIB_KIB))."
+  fail "${codename} needs ${need_disk} GiB of free disk; found $((free_kib / GIB_KIB)).${disk_hint}"
 
 meminfo="${YIUOS_MEMINFO:-/proc/meminfo}"
 ram_kib="$(awk '/^MemTotal:/ { print $2 }' "${meminfo}")"
@@ -93,11 +120,27 @@ if (( jobs > by_ram )); then
 fi
 
 mkdir -p "${workdir}/.home"
+exec 9> "${workdir}/.lock"
+flock -n 9 || fail "a build is already running in ${workdir}."
+container="yiuos-build-${codename}"
+# If this window closes, the container must not keep building on its own.
+remove_container() {
+  docker rm -f "${container}" >/dev/null 2>&1 || true
+}
+trap remove_container EXIT
+trap 'exit 130' INT TERM HUP
+remove_container
+terminal=()
+if [[ -t 0 && -t 1 ]]; then
+  terminal=(-it)
+fi
 docker build -t yiuos-builder "${YIUOS_ROOT}/ci/builder"
-docker run --rm --init \
+# TINI_KILL_PROCESS_GROUP passes Ctrl+C on to every program in the container.
+docker run --rm --init "${terminal[@]}" --name "${container}" \
+  -e TINI_KILL_PROCESS_GROUP=1 \
   --user "$(id -u):$(id -g)" \
   -e HOME=/work/.home -e USER=yiuos \
   -e WORK_ROOT=/work -e YIUOS_ROOT=/yiuos -e "BUILD_JOBS=${jobs}" \
   -v "${workdir}:/work" -v "${YIUOS_ROOT}:/yiuos:ro" \
-  yiuos-builder bash /yiuos/tools/devices/build-inside.sh "${codename}"
+  yiuos-builder bash /yiuos/tools/devices/build-inside.sh "${codename}" 9>&-
 echo "Finished. The files are in ${workdir}/output/${codename}"

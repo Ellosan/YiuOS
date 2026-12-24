@@ -26,14 +26,23 @@ background connections to Google are replaced: the internet check uses
 `captiveportal.kuketz.de`, time comes from `pool.ntp.org`, backup DNS is Quad9,
 and the browser starts with DuckDuckGo. LineageOS's usage statistics and updater
 are off. `tools/devices/hosts-block.txt` lists what is blocked, and a build that
-contains a Google app fails.
+contains a Google app or one of the known usage reporters below fails.
+
+The phones' own chip and camera software comes from their makers as finished
+files. Two parts of it collect usage data, so YiuOS removes them: Qualcomm's
+usage reporting on the Mi A3 and Sony's diagnostics collector on the XA1.
 
 Known exceptions:
 
 - Android itself is largely written by Google. YiuOS removes contact with
   Google, not the code.
-- If you turn on Private DNS, Android tests it by looking up a name ending in
-  `gstatic.com`. That name is fixed in Android's code.
+- Private DNS is set to Automatic, Android's default. When the network's DNS
+  server supports encryption, Android tests it by looking up a random name ending
+  in `gstatic.com`, which Google owns. That name is fixed in Android's code. To
+  avoid it, set Private DNS to Off.
+- On the XA1, two small Sony services that passed data to the removed collector
+  remain, because other Sony programs may wait for them. MediaTek's crash logger
+  also remains. YiuOS has no known program that sends its logs anywhere.
 - GPS chips download satellite positions from their makers, Qualcomm and
   MediaTek.
 
@@ -157,7 +166,7 @@ not reuse any third-party logo.)
 - Fork `lineage-sdk` and the Lineage apps to finish the deep rename
   (`org.lineageos.*` → `org.yiuos.*`)
 - Signing keys under `vendor/yiuos-priv/keys`
-- OTA/updater endpoint (`ro.yiuos.updater.uri`)
+- A YiuOS way to install system updates (the LineageOS updater is removed)
 - Official device roster
 
 ## License

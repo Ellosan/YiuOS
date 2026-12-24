@@ -1,3 +1,4 @@
+import fcntl
 import os
 import pathlib
 import subprocess
@@ -69,6 +70,40 @@ class BuildRomTest(unittest.TestCase):
         result = self.run_tool("--check", "laurel_sprout", str(self.temp / "work"),
                                YIUOS_WINDOWS_DRIVE=str(drive))
         self.assert_stops(result, "400", "200", "disk")
+
+    def test_space_ubuntu_already_holds_counts(self):
+        # Windows keeps space that Ubuntu freed, but Ubuntu can use it again.
+        drive = self.temp / "c"
+        drive.mkdir()
+        disk = self.temp / "ext4.vhdx"
+        with open(disk, "wb") as file:
+            file.truncate(450 * 1024**3)
+        self.fake("stat", f"echo {450 * 1024**3} {450 * 1024**3 // 512}")
+        self.fake("df", f'echo header; case "$2" in "{drive}") echo x 0 0 {120 * GIB};; '
+                        f'*) echo x 0 {50 * GIB} {900 * GIB};; esac')
+        extra = {"YIUOS_WINDOWS_DRIVE": str(drive)}
+        args = ("--check", "laurel_sprout", str(self.temp / "work"))
+        self.assert_stops(self.run_tool(*args, **extra), "YIUOS_WSL_DISK", "120")
+        result = self.run_tool(*args, **extra, YIUOS_WSL_DISK=str(disk))
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_second_build_in_the_same_folder_stops(self):
+        work = self.temp / "work"
+        work.mkdir()
+        with open(work / ".lock", "w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            self.assert_stops(self.run_tool("hinoki", str(work)), "already running")
+        self.assertNotIn("run", self.docker_log.read_text())
+
+    def test_stopping_ends_the_container(self):
+        self.fake("docker", f'echo "$@" >> "{self.docker_log}"\n[ "$1" != run ] || exit 130')
+        result = self.run_tool("hinoki", str(self.temp / "work"))
+        self.assertNotEqual(result.returncode, 0)
+        lines = self.docker_log.read_text().splitlines()
+        self.assertEqual(lines[-1], "rm -f yiuos-build-hinoki")
+        run = [l for l in lines if l.startswith("run")][0]
+        self.assertIn("--name yiuos-build-hinoki", run)
+        self.assertIn("TINI_KILL_PROCESS_GROUP=1", run)
 
     def test_existing_sources_need_less_disk(self):
         (self.temp / "work/laurel_sprout/.repo").mkdir(parents=True)

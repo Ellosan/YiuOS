@@ -34,11 +34,14 @@ read on 2026-12-24. Build the files with [build-pc.md](build-pc.md).
    appears. `fastboot devices` must list the phone.
 2. `fastboot flash boot boot.img`. On this phone, recovery is part of `boot.img`.
 3. Do not start the old system. Turn the phone off, then hold
-   **Volume Up + Power** until the "Android One" logo appears.
+   **Volume Up + Power** until the "Android One" logo appears. If YiuOS recovery
+   does not start, stop: start fastboot again and flash the stock Android 11
+   firmware you saved.
 4. In recovery: **Factory reset > Format data / factory reset**.
 5. **Apply update > Apply from ADB**, then on the PC:
    `adb -d sideload YiuOS-DATE-UNOFFICIAL-laurel_sprout.zip`.
-   Stopping at 47% with "Success" or "No error" is normal.
+   Stopping at 47% with "Success" or "No error" is normal. If the phone then asks
+   to restart recovery for add-ons, choose **No**.
 6. **Reboot system now**. The first start can take 15 minutes.
 
 Do not lock the bootloader again. YiuOS test builds use public test keys, and a
@@ -78,7 +81,11 @@ This proves what the phone contacts, instead of trusting the settings.
    router or computer that can list DNS lookups (for example Pi-hole).
 2. Restart the phone and leave it alone for 24 hours, then open the browser once.
 3. Look for names ending in `google.com`, `gstatic.com`, `googleapis.com`,
-   `android.com` or `lineageos.org`. Record every one.
+   `android.com`, `lineageos.org`, `qualcomm.com`, `sonymobile.com` or
+   `mediatek.com`. Record every one.
+
+Names ending in `-dnsotls-ds.metric.gstatic.com` are Android testing encrypted
+DNS. They stop when Private DNS is set to Off.
 
 Expected names: `captiveportal.kuketz.de` (is the internet working?),
 `pool.ntp.org` (time), `duckduckgo.com` (after opening the browser)

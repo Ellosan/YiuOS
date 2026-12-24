@@ -44,12 +44,18 @@ fi
 repo init -u https://github.com/LineageOS/android.git -b "${branch}" \
   --depth=1 --git-lfs --no-clone-bundle
 
+# A stopped run leaves lock files behind. build-rom.sh allows only one build in
+# this folder, so none of them is in use.
+find .repo -path '*.git/*.lock' -type f -delete
+
 # Undo adapt.py's edits, so that the download can update those files.
 for project in build/make system/core packages/apps/SetupWizard vendor/lineage \
     device/sony/* device/xiaomi/* hardware/xiaomi vendor/xiaomi/*; do
   if [[ -e "${project}/.git" ]]; then
-    git -C "${project}" reset -q --hard
-    git -C "${project}" clean -fdq
+    if ! { git -C "${project}" reset -q --hard && git -C "${project}" clean -fdq; }; then
+      echo "${project} is damaged. Downloading it again."
+      rm -rf -- "${project:?}"
+    fi
   fi
 done
 synced=0

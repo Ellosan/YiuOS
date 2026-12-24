@@ -66,7 +66,7 @@ class HostsTest(unittest.TestCase):
     def test_background_hosts_only(self):
         lines = (ROOT / "tools/devices/hosts-block.txt").read_text().splitlines()
         blocked = {line.split()[1] for line in lines if not line.startswith("#")}
-        for host in ("supl.google.com", "stats.lineageos.org",
+        for host in ("supl.google.com", "stats.lineageos.org", "reporting.qti.qualcomm.com",
                      "app-measurement.com", "connectivitycheck.gstatic.com"):
             self.assertIn(host, blocked)
         for host in ("www.google.com", "google.com", "duckduckgo.com",
@@ -92,6 +92,17 @@ class BuiltFilesTest(unittest.TestCase):
                 "product/priv-app/Phonesky/Phonesky.apk",
                 "system/product/priv-app/GmsCore/GmsCore.apk",
                 "system_ext/priv-app/GoogleServicesFramework/GoogleServicesFramework.apk"])
+
+    def test_makers_usage_reporting_is_reported(self):
+        with tempfile.TemporaryDirectory() as temp:
+            out = pathlib.Path(temp)
+            bad = ["vendor/app/QCC-TR-UI/QCC-TR-UI.apk", "vendor/bin/idd-logreader",
+                   "vendor/bin/iddd", "vendor/bin/qcc-trd",
+                   "vendor/etc/init/init.qdmastats.rc"]
+            for name in bad + ["vendor/lib64/libqcc_file_agent.so", "vendor/etc/iddd.conf"]:
+                (out / name).parent.mkdir(parents=True, exist_ok=True)
+                (out / name).touch()
+            self.assertEqual(find_forbidden(out), bad)
 
     def test_empty_output_is_an_error(self):
         with tempfile.TemporaryDirectory() as temp:

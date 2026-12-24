@@ -24,7 +24,7 @@ m() {
 
 
 class BuildInsideTest(unittest.TestCase):
-    def run_build(self, codename, lunch, zip_name, **extra):
+    def run_build(self, codename, lunch, zip_name, prepare=None, **extra):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.work = pathlib.Path(temp.name) / "work"
@@ -38,6 +38,8 @@ class BuildInsideTest(unittest.TestCase):
         (make / "core/config.mk").write_text("")
         (make / "target/product/gsi/Android.bp").write_text("")
         (self.source / "build/envsetup.sh").write_text(ENVSETUP)
+        if prepare:
+            prepare(self.source)
         fake_bin = pathlib.Path(temp.name) / "bin"
         fake_bin.mkdir()
         self.log = pathlib.Path(temp.name) / "log"
@@ -91,6 +93,23 @@ class BuildInsideTest(unittest.TestCase):
         self.assertFalse((self.source / "vendor/yiuos/.git").exists())
         self.assertIn('remove-project name="LineageOS/android_vendor_lineage"',
                       (self.source / ".repo/local_manifests/yiuos.xml").read_text())
+
+    def test_continues_after_an_interrupted_run(self):
+        def interrupted(source):
+            project = source / "system/core"
+            gitdir = source / ".repo/projects/system/core.git"
+            gitdir.parent.mkdir(parents=True)
+            subprocess.run(["git", "init", "-q", f"--separate-git-dir={gitdir}", project], check=True)
+            git = ["git", "-C", project, "-c", "user.name=t", "-c", "user.email=t@t"]
+            subprocess.run([*git, "add", "."], check=True)
+            subprocess.run([*git, "commit", "-qm", "x"], check=True)
+            (gitdir / "index.lock").touch()
+            # A project too damaged to reset is downloaded again instead.
+            broken = source / "device/xiaomi/broken"
+            (broken / ".git").mkdir(parents=True)
+        result = self.laurel(prepare=interrupted)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertFalse((self.source / "device/xiaomi/broken").exists())
 
     def test_failed_build_publishes_nothing_flashable(self):
         result = self.laurel(FAIL_BUILD="1")

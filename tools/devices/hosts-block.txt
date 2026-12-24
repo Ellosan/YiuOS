@@ -8,6 +8,8 @@
 0.0.0.0 time.google.com
 # LineageOS usage statistics
 0.0.0.0 stats.lineageos.org
+# Qualcomm usage statistics
+0.0.0.0 reporting.qti.qualcomm.com
 # Usage and advertising trackers inside apps
 0.0.0.0 app-measurement.com
 0.0.0.0 app-measurement-cn.com
