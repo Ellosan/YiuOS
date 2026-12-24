@@ -1,6 +1,6 @@
 # Yiu Store: design
 
-**Status:** waiting for the owner's approval. Nothing is built yet.
+**Status:** approved by the owner on 2026-12-24. Nothing is built yet.
 
 ## Intent
 

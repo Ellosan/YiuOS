@@ -1,6 +1,6 @@
 # YiuOS interface and apps: design (stage 2)
 
-**Status:** waiting for the owner's approval. Nothing is built yet.
+**Status:** approved by the owner on 2026-12-24. Nothing is built yet.
 
 ## Intent
 
