@@ -33,8 +33,8 @@ class BuildRomTest(unittest.TestCase):
         (self.temp / "meminfo").write_text(
             f"MemTotal: {ram * GIB} kB\nSwapTotal: {swap * GIB} kB\n")
 
-    def run_tool(self, *args):
-        env = {**os.environ, "PATH": f"{self.bin}:{os.environ['PATH']}",
+    def run_tool(self, *args, **extra):
+        env = {**os.environ, **extra, "PATH": f"{self.bin}:{os.environ['PATH']}",
                "YIUOS_MEMINFO": str(self.temp / "meminfo")}
         return subprocess.run(["bash", ROOT / "tools/devices/build-rom.sh", *args],
                               capture_output=True, text=True, env=env)
@@ -59,6 +59,16 @@ class BuildRomTest(unittest.TestCase):
     def test_low_disk_stops(self):
         self.disk(399)
         self.assert_stops(self.check(), "400", "disk")
+
+    def test_full_windows_drive_stops(self):
+        # Inside WSL2, df shows the virtual disk's largest size, not the space left.
+        drive = self.temp / "c"
+        drive.mkdir()
+        self.fake("df", f'echo header; case "$2" in "{drive}") echo x 0 0 {200 * GIB};; '
+                        f'*) echo x 0 0 {900 * GIB};; esac')
+        result = self.run_tool("--check", "laurel_sprout", str(self.temp / "work"),
+                               YIUOS_WINDOWS_DRIVE=str(drive))
+        self.assert_stops(result, "400", "200", "disk")
 
     def test_existing_sources_need_less_disk(self):
         (self.temp / "work/laurel_sprout/.repo").mkdir(parents=True)

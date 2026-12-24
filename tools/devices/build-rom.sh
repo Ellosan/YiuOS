@@ -48,9 +48,24 @@ need_disk="$(field min_disk_gib)"
 if [[ -d "${workdir}/${codename}/.repo" ]]; then
   need_disk="${SYNCED_DISK_GIB}"
 fi
-free_kib="$(df -Pk "${existing}" | awk 'NR == 2 { print $4 }')"
+free_on() {
+  df -Pk "$1" | awk 'NR == 2 { print $4 }'
+}
+free_kib="$(free_on "${existing}")"
+# WSL2 reports the largest size its virtual disk may reach, so also ask the
+# Windows drive that holds it. Set YIUOS_WINDOWS_DRIVE if that is not C:.
+windows_drive="${YIUOS_WINDOWS_DRIVE:-}"
+if [[ -z "${windows_drive}" && -d /mnt/c ]] && grep -qi microsoft /proc/version; then
+  windows_drive=/mnt/c
+fi
+if [[ -n "${windows_drive}" ]]; then
+  windows_free_kib="$(free_on "${windows_drive}")"
+  if (( windows_free_kib < free_kib )); then
+    free_kib="${windows_free_kib}"
+  fi
+fi
 (( free_kib >= need_disk * GIB_KIB )) ||
-  fail "${codename} needs ${need_disk} GiB of free disk; ${existing} has $((free_kib / GIB_KIB))."
+  fail "${codename} needs ${need_disk} GiB of free disk; found $((free_kib / GIB_KIB))."
 
 meminfo="${YIUOS_MEMINFO:-/proc/meminfo}"
 ram_kib="$(awk '/^MemTotal:/ { print $2 }' "${meminfo}")"

@@ -15,30 +15,21 @@ BRANCH="${YIUOS_BRANCH:-main}"
 RELEASE="${YIUOS_RELEASE:-bp4a}"
 VARIANT="${YIUOS_VARIANT:-userdebug}"
 DEVICE="${YIUOS_DEVICE:-}"
+RAW="https://raw.githubusercontent.com/Ellosan/YiuOS/${BRANCH}"
+
+if [ -n "$DEVICE" ] && [ "$DEVICE" != "laurel_sprout" ]; then
+    echo "This script cannot build '$DEVICE'. For the Xperia XA1 (hinoki) use tools/devices/build-rom.sh" >&2
+    exit 1
+fi
 
 # 1. LineageOS 23.2 sources
 repo init -u https://github.com/LineageOS/android.git -b lineage-23.2 --git-lfs
 
 # 2. YiuOS vendor tree via local manifest
 mkdir -p .repo/local_manifests
-curl -so .repo/local_manifests/yiuos.xml \
-    "https://raw.githubusercontent.com/Ellosan/YiuOS/${BRANCH}/manifests/yiuos.xml"
-
-# 2b. Device repos (pinned; roomservice not needed)
-if [ "$DEVICE" = "laurel_sprout" ]; then
-    cat > .repo/local_manifests/yiuos-laurel_sprout.xml <<'EOF'
-<?xml version="1.0" encoding="UTF-8"?>
-<manifest>
-  <project name="LineageOS/android_device_xiaomi_laurel_sprout" path="device/xiaomi/laurel_sprout" remote="github" revision="lineage-23.2" />
-  <project name="LineageOS/android_device_xiaomi_sm6125-common" path="device/xiaomi/sm6125-common" remote="github" revision="lineage-23.2" />
-  <project name="LineageOS/android_kernel_xiaomi_sm6125" path="kernel/xiaomi/sm6125" remote="github" revision="lineage-23.2" />
-  <project name="LineageOS/android_hardware_xiaomi" path="hardware/xiaomi" remote="github" revision="lineage-23.2" />
-  <project name="TheMuppets/proprietary_vendor_xiaomi_laurel_sprout" path="vendor/xiaomi/laurel_sprout" remote="github" revision="lineage-23.2" />
-</manifest>
-EOF
-elif [ -n "$DEVICE" ]; then
-    echo "No pinned manifest for device '$DEVICE' — add one to tools/crave-build.sh" >&2
-    exit 1
+curl -fsSo .repo/local_manifests/yiuos.xml "${RAW}/manifests/yiuos.xml"
+if [ -n "$DEVICE" ]; then
+    curl -fsSo .repo/local_manifests/device.xml "${RAW}/manifests/laurel_sprout-23.2.xml"
 fi
 
 # 3. Sync (use Crave's accelerated resync when available)
@@ -58,22 +49,13 @@ fi
 # 4. Point the LineageOS build system at vendor/yiuos
 bash vendor/yiuos/tools/apply-yiuos-buildsystem.sh
 
-# 4b. Adapt the (unrebranded) LineageOS device trees to YiuOS
+# 4b. Adapt the LineageOS sources to YiuOS
 if [ -n "$DEVICE" ]; then
-    grep -rl "vendor/lineage/" device/ hardware/xiaomi vendor/xiaomi 2>/dev/null | while read -r f; do
-        sed -i 's|vendor/lineage/|vendor/yiuos/|g' "$f"
-    done
-    for mk in device/*/"$DEVICE"/lineage_"$DEVICE".mk; do
-        [ -f "$mk" ] || continue
-        dir=$(dirname "$mk")
-        git -C "$dir" mv "lineage_${DEVICE}.mk" "yiuos_${DEVICE}.mk" 2>/dev/null || \
-            mv "$mk" "$dir/yiuos_${DEVICE}.mk"
-        sed -i "s|lineage_${DEVICE}|yiuos_${DEVICE}|g" \
-            "$dir/yiuos_${DEVICE}.mk" "$dir/AndroidProducts.mk"
-    done
+    python3 vendor/yiuos/tools/devices/adapt.py "$DEVICE" .
 fi
 
 # 5. Build
+# shellcheck disable=SC1091
 source build/envsetup.sh
 if [ -n "$DEVICE" ]; then
     lunch "yiuos_${DEVICE}-${RELEASE}-${VARIANT}"

@@ -8,6 +8,38 @@ This repository is the YiuOS vendor tree — a fully rebranded fork of
 (branch `lineage-23.2`). It sits at `vendor/yiuos` in a LineageOS source
 checkout and turns the build into YiuOS.
 
+## Phones
+
+| Phone | Android | Status | Guide |
+| --- | --- | --- | --- |
+| Xiaomi Mi A3 (`laurel_sprout`) | 16 | not built yet | [Install](docs/devices/laurel_sprout.md) |
+| Sony Xperia XA1 (`hinoki`) | 10 | not built yet | [Install](docs/devices/hinoki.md) |
+
+To build either one with a single command, see
+[Building on a Windows 11 PC](docs/devices/build-pc.md). The same tool works on
+an ordinary Linux PC.
+
+## Privacy
+
+YiuOS has no Google apps or services and collects no usage data. Android's
+background connections to Google are replaced: the internet check uses
+`captiveportal.kuketz.de`, time comes from `pool.ntp.org`, backup DNS is Quad9,
+and the browser starts with DuckDuckGo. LineageOS's usage statistics and updater
+are off. `tools/devices/hosts-block.txt` lists what is blocked, and a build that
+contains a Google app fails.
+
+Known exceptions:
+
+- Android itself is largely written by Google. YiuOS removes contact with
+  Google, not the code.
+- If you turn on Private DNS, Android tests it by looking up a name ending in
+  `gstatic.com`. That name is fixed in Android's code.
+- GPS chips download satellite positions from their makers, Qualcomm and
+  MediaTek.
+
+These settings come from the source code. They have not yet been checked by
+watching a real phone's traffic.
+
 ## What's rebranded
 
 - **Name**: every user-visible `LineageOS` / `Lineage` string is now `YiuOS`
@@ -91,7 +123,7 @@ create a project from the **LineageOS** template, then:
 
 `tools/crave-build.sh` does the repo init/sync, drops in the YiuOS manifest,
 applies the build-system patch, and builds `yiuos_gsi_arm64-bp4a-userdebug`.
-Override with env vars: `YIUOS_LUNCH_TARGET`, `YIUOS_RELEASE`, `YIUOS_VARIANT`.
+Override with env vars: `YIUOS_DEVICE`, `YIUOS_BRANCH`, `YIUOS_RELEASE`, `YIUOS_VARIANT`.
 
 Flash the GSI to a Treble device with an unlocked bootloader:
 
@@ -134,29 +166,3 @@ Apache License 2.0, same as upstream. This tree contains code
 Copyright The CyanogenMod Project and The LineageOS Project; their
 copyright notices are retained. YiuOS is not affiliated with LineageOS,
 Xiaomi, or MiOS.
-
-## Sony Xperia XA1 (hinoki)
-
-The first device port lives under [`legacy/hinoki`](legacy/hinoki). The Xperia
-XA1 hardware trees available from the Sony MTK community target LineageOS 15.1
-(Android 8.1), not the Android 16 base used by the main YiuOS vendor tree. The
-port therefore uses a dedicated compatibility product instead of presenting an
-unbootable Android 16 image as device support.
-
-The hinoki edition includes:
-
-- the `yiuos_hinoki-userdebug` product;
-- the MT6757 device, common, kernel and proprietary-vendor projects pinned by
-  [`manifests/hinoki-15.1.xml`](manifests/hinoki-15.1.xml);
-- **Yiu Home**, a real system launcher derived from the interactive prototype,
-  with the YiuOS home cards, app dock, status surface and privacy/control panel;
-- the orange YiuOS wallpaper and a 720-pixel boot animation generated from the
-  same branding source as the Android 16 edition; and
-- a manual GitHub Actions ROM build that publishes the OTA, boot image,
-  recovery image and SHA-256 checksums as an Actions artifact.
-
-See [`legacy/hinoki/README.md`](legacy/hinoki/README.md) for the build, device
-and flashing notes. The full ROM job intentionally targets a maintainer-run
-Linux builder labelled `yiuos-builder`: an Android source checkout and its
-outputs need substantially more disk and memory than a standard GitHub-hosted
-runner provides.
