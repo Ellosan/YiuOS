@@ -31,31 +31,41 @@
 
 ### Task 1: Project and shared look
 **Produces:** `YiuTheme(dark){}`, `Yiu.colors`, `Symbol(name, size)`, `Card`, `PillButton`, `YiuSwitch`, `SearchField`, `BottomTabs`, `Notice`, `AppIcons.forPackage`.
-- [ ] Gradle project with the three folders, wrapper, Figtree and the 16 icons and 6 wallpapers
-- [ ] Test that every text colour pair is at least 4.5:1 in light and dark, and every symbol can be drawn
-- [ ] Build check on GitHub that runs all tests and keeps the APK files
+- [x] Gradle project with the three folders, wrapper, Figtree and the 16 icons and 6 wallpapers
+- [x] Test that every text colour pair is at least 4.5:1 in light and dark, and every symbol can be drawn
+- [x] Build check on GitHub that runs all tests and keeps the APK files
 
 ### Task 2: Reading a signed list
 **Produces:** `SignedJar.read(bytes, name, fingerprint): JSONObject`, `Catalog(db)`, `ListUpdater.update(source): Result`.
-- [ ] Tests: right key; wrong key; changed file; unsigned; hidden second archive; older list; wrong hash; full list; changes only; removed app; the previous list stays after every failure
-- [ ] Also run once against the real F-Droid and IzzyOnDroid lists
+- [x] Tests: right key; wrong key; changed file; unsigned; hidden second archive; older list; wrong hash; full list; changes only; removed app; the previous list stays after every failure
+- [x] Also run once against the real F-Droid and IzzyOnDroid lists
 
 ### Task 3: Choosing, downloading, checking, installing
 **Produces:** `Chooser.best(app, phone)`, `Downloader.get(file)`, `ApkCheck.problem(file, expected)`, `Installer`.
-- [ ] Tests: newest version that fits the phone; same key as the installed app; beta skipped; continue after a cut; damaged file deleted; not enough space; wrong name, version or key; each message in the spec
-- [ ] Daily check: only on Wi-Fi, only apps the Store installed, a new permission waits for the person
+- [x] Tests: newest version that fits the phone; same key as the installed app; beta skipped; continue after a cut; damaged file deleted; not enough space; wrong name, version or key; each message in the spec
+- [x] Daily check: only on Wi-Fi, only apps the Store installed, a new permission waits for the person
 
 ### Task 4: GitHub
 **Produces:** `GitHub.search`, `GitHub.release(repo)`, `GitHub.pick(assets)`, `SignIn`.
-- [ ] Tests: link and `owner/name` recognised; file choice; no app file; limit reached; code flow waits, slows down, expires, is refused; the sign-in never goes to another server
+- [x] Tests: link and `owner/name` recognised; file choice; no app file; limit reached; code flow waits, slows down, expires, is refused; the sign-in never goes to another server
 
 ### Task 5: Store screens
-- [ ] Home, Browse, GitHub, App, Installed, Settings, Sign in; each compared with the design in light, dark and XA1 size
+- [x] Home, Browse, GitHub, App, Installed, Settings, Sign in; each compared with the design in light, dark and XA1 size
 
 ### Task 6: Home screen
 **Produces:** `Layout` (pages, dock, folders; add, move, remove, make folder, clean up), `Search`, `Sums`.
-- [ ] Tests for each `Layout` action, a full page, an uninstalled app, saving and loading a damaged file; sums; search order
-- [ ] Screens: pages, folder, search, press and hold, widgets, drag to move; each compared with the design
+- [x] Tests for each `Layout` action, a full page, an uninstalled app, saving and loading a damaged file; sums; search order
+- [x] Screens: pages, folder, search, press and hold, widgets, drag to move; each compared with the design
 
 ### Not in this plan
 Aurora tab (needs YiuOS on both phones); weather, notes and shopping widgets (they come with those apps); app lock (needs YiuOS to be safe).
+
+## Result (2026-12-25)
+
+Built in YiuOS-apps and tried on real Android 10 (720 x 1280, simulated phone). Not tried yet: installing from GitHub, signing in to GitHub, badges, app shortcuts, contacts, the daily update, Android 13 and 16, and a real XA1 or Mi A3.
+
+Changes from the plan:
+- Search opens the web in DuckDuckGo.
+- "Tap one, or drag it" became "Tap one to add it": widgets are dragged only after they are on a page.
+- Icons fill a page from the bottom in order. They cannot be left in the middle with gaps.
+- Without the maker's list, the Store recommends Shizuku, Aurora Store, Termux and Hazel by itself.
