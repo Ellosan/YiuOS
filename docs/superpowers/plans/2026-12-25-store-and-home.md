@@ -1,0 +1,61 @@
+# Store and Home screen Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Two Android apps that install on the owner's Xperia XA1 (Android 10): Yiu Store and the YiuOS home screen.
+
+**Architecture:** One Gradle project in YiuOS-apps with `shared/` (colours, icons, parts), `store/` and `home/`. Everything that makes a decision is a plain class with tests; screens only show state. The Store keeps the big app lists in SQLite, one compressed record per app.
+
+**Tech Stack:** Kotlin, Jetpack Compose (foundation only), Android's own JSON, network, database and job classes. Tests: JUnit, Robolectric, Compose test rule.
+
+**Specs:** `../specs/2026-12-24-yiu-store-design.md`, `../specs/2026-12-24-interface-and-apps-design.md`. Screens: [shared](https://claude.ai/artifact/KXXiWJjxwrzXUN8Sj91thv), [Home](https://claude.ai/artifact/Qc4LET58bSVoysuMJUZR7u), [Store](https://claude.ai/artifact/2aizeruMdJChUaHH1FbKuJ).
+
+## Global Constraints
+
+- Android 10 (API 29) and newer; must also work as an ordinary app on other phones.
+- No Google Play services, analytics or crash reporting. No library that contacts a server.
+- The Store contacts only sources that are on, over HTTPS only.
+- Words are exactly those in the designs. English only.
+- Touch areas at least 44 dp. Light and dark.
+- App names: `org.yiuos.store`, `org.yiuos.home`. No signing key in the project.
+
+## Review Focus
+
+- A list or app file changed on the way: refused, and nothing changes on the phone.
+- A list of about 80 MB on a phone with 3 GB of memory: read piece by piece.
+- An app that disappears, or is updated, while it is on the home screen or in a folder.
+- No connection halfway through a download: it continues later.
+- The GitHub sign-in sent to a server that is not `api.github.com`.
+
+## Tasks
+
+### Task 1: Project and shared look
+**Produces:** `YiuTheme(dark){}`, `Yiu.colors`, `Symbol(name, size)`, `Card`, `PillButton`, `YiuSwitch`, `SearchField`, `BottomTabs`, `Notice`, `AppIcons.forPackage`.
+- [ ] Gradle project with the three folders, wrapper, Figtree and the 16 icons and 6 wallpapers
+- [ ] Test that every text colour pair is at least 4.5:1 in light and dark, and every symbol can be drawn
+- [ ] Build check on GitHub that runs all tests and keeps the APK files
+
+### Task 2: Reading a signed list
+**Produces:** `SignedJar.read(bytes, name, fingerprint): JSONObject`, `Catalog(db)`, `ListUpdater.update(source): Result`.
+- [ ] Tests: right key; wrong key; changed file; unsigned; hidden second archive; older list; wrong hash; full list; changes only; removed app; the previous list stays after every failure
+- [ ] Also run once against the real F-Droid and IzzyOnDroid lists
+
+### Task 3: Choosing, downloading, checking, installing
+**Produces:** `Chooser.best(app, phone)`, `Downloader.get(file)`, `ApkCheck.problem(file, expected)`, `Installer`.
+- [ ] Tests: newest version that fits the phone; same key as the installed app; beta skipped; continue after a cut; damaged file deleted; not enough space; wrong name, version or key; each message in the spec
+- [ ] Daily check: only on Wi-Fi, only apps the Store installed, a new permission waits for the person
+
+### Task 4: GitHub
+**Produces:** `GitHub.search`, `GitHub.release(repo)`, `GitHub.pick(assets)`, `SignIn`.
+- [ ] Tests: link and `owner/name` recognised; file choice; no app file; limit reached; code flow waits, slows down, expires, is refused; the sign-in never goes to another server
+
+### Task 5: Store screens
+- [ ] Home, Browse, GitHub, App, Installed, Settings, Sign in; each compared with the design in light, dark and XA1 size
+
+### Task 6: Home screen
+**Produces:** `Layout` (pages, dock, folders; add, move, remove, make folder, clean up), `Search`, `Sums`.
+- [ ] Tests for each `Layout` action, a full page, an uninstalled app, saving and loading a damaged file; sums; search order
+- [ ] Screens: pages, folder, search, press and hold, widgets, drag to move; each compared with the design
+
+### Not in this plan
+Aurora tab (needs YiuOS on both phones); weather, notes and shopping widgets (they come with those apps); app lock (needs YiuOS to be safe).

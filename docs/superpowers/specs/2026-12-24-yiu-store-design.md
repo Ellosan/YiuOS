@@ -1,6 +1,8 @@
 # Yiu Store: design
 
-**Status:** approved by the owner on 2026-12-24. Nothing is built yet.
+**Status:** approved by the owner on 2026-12-24, changed by the owner on 2026-12-25.
+The [Store design](https://claude.ai/artifact/2aizeruMdJChUaHH1FbKuJ) sets the screens and
+words. Where it differs from the text below, the design wins.
 
 ## Intent
 
@@ -152,6 +154,25 @@ notifications.
   the Get button. YiuOS cannot vouch for other people's apps.
 - An app that needs a newer Android version than the phone has does not show Get.
 - Each source sees the phone's internet address and what it downloads.
+
+## GitHub
+
+Added at the owner's request on 2026-12-25.
+
+- Browse has a second part, **GitHub**: search projects, or paste a project's link.
+- Get takes the newest full release and picks the `arm64-v8a` file, or one for every phone.
+- Nobody checks these apps, and every app page says so. The file must match the size and
+  the SHA-256 that GitHub gives. The first file's key is remembered, and an update with a
+  different key is refused.
+- GitHub is contacted only when that part is open, and for updates of apps from there.
+- **Sign-in is optional.** It adds starred apps and more searches. It uses GitHub's code
+  screen, so the Store never sees a password, and asks for no permissions, so it can read
+  only public information. The sign-in is encrypted on the phone and goes only to
+  `api.github.com`, never to download servers. It needs an "OAuth App" that the owner
+  registers on GitHub. Until then the sign-in is hidden.
+- A switch turns GitHub off, like the other sources.
+
+The owner's own list has a switch too. When it is off, its apps are hidden.
 
 ## Recommended apps
 

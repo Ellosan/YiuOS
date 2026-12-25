@@ -8,7 +8,6 @@ change where the work lives and what comes first.
 - **Projects:** the GitHub organization `YiuOS-org` holds YiuOS (moved from the owner's account),
   YiuOS-apps (public, one folder per app) and YiuOS-Store (the signed app list). The
   owner's own apps stay on the owner's account.
-- **Nothing starts until the organization and its projects exist.**
 - **Every app is designed in Claude Design before it is built:** one design per app,
   plus a shared one for colours, icons and buttons. They start from prototype 3. Claude
   makes the first version, the owner edits it, and the owner approves it.
@@ -22,8 +21,8 @@ change where the work lives and what comes first.
 - **Trying apps:** on the owner's Xperia XA1, which runs Android 10.
 - **First YiuOS build on the PC:** no date yet. Work that does not need it goes on.
 
-Still open: whether plan 1 is built by Claude alone with one review at the end, or with
-a helper for each step.
+The owner approved the shared design, the Home screen and the Store on 2026-12-25, with
+GitHub apps added to the Store, and asked Claude to start building.
 
 ## Plans
 
@@ -33,9 +32,7 @@ are approved in Claude Design first.
 | | Plan | Needs |
 | --- | --- | --- |
 | 1 | [App list and publishing command](2026-12-24-store-list.md) | Nothing |
-| 2 | Yiu Store with the owner's apps | 1 |
-| 3 | F-Droid, IzzyOnDroid and Recommended apps in the Store | 2 |
-| 4 | Icons, wallpapers, colours and home screen | Nothing |
+| 2, 3, 4 | [Store and Home screen](2026-12-25-store-and-home.md), with shared icons and colours | 1 |
 | 5 | Settings, Themes, lock screen, notifications and controls | 4, and both phones running YiuOS |
 | 6 | Aurora trial on both phones, then its tab and switch | 3, and both phones running YiuOS |
 | 7 | Phone, Messages, Clock, Calculator, Notes, Calendar | 4 |
