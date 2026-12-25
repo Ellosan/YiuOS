@@ -1,7 +1,34 @@
 # YiuOS: build order
 
-Both designs were approved on 2026-12-24. Together they are too large for one plan, so
-each line below gets its own plan, written when the one before it is finished.
+Both designs were approved on 2026-12-24. The owner's decisions of 2026-12-25 below
+change where the work lives and what comes first.
+
+## Decisions (2026-12-25)
+
+- **Projects:** a new GitHub organization holds YiuOS (moved from the owner's account),
+  YiuOS-apps (public, one folder per app) and YiuOS-Store (the signed app list). The
+  owner's own apps stay on the owner's account.
+- **Nothing starts until the organization and its projects exist.**
+- **Every app is designed in Claude Design before it is built:** one design per app,
+  plus a shared one for colours, icons and buttons. They start from prototype 3. Claude
+  makes the first version, the owner edits it, and the owner approves it.
+- **First designs:** Home screen and Store.
+- **Language:** English only in the first version.
+- **Other phones:** apps also install on other phones with Android 10 or newer where
+  possible, but work best on YiuOS.
+- **How apps are made:** hard ones start from open-source apps; simple ones are new.
+- **Extras in the first version:** home screen widgets, app lock, and lock screen
+  shortcuts. Backup and restore is not included.
+- **Trying apps:** on the owner's Xperia XA1, which runs Android 10.
+- **First YiuOS build on the PC:** no date yet. Work that does not need it goes on.
+
+Still open: whether plan 1 is built by Claude alone with one review at the end, or with
+a helper for each step.
+
+## Plans
+
+Each line gets its own plan, written when the one before it is finished. Its designs
+are approved in Claude Design first.
 
 | | Plan | Needs |
 | --- | --- | --- |
