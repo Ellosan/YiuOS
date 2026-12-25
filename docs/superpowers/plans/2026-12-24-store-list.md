@@ -13,6 +13,9 @@ GitHub Pages project. Keys live outside every git project.
 
 **Spec:** [Yiu Store design](../specs/2026-12-24-yiu-store-design.md), sections "First apps", "The list", "Keys" and "Publishing".
 
+**Where:** the YiuOS-Store project, not this one. `tools/store/` below became `yiustore/`,
+`tests/store/` became `tests/`, and `docs/store/publishing.md` became `docs/publishing.md`.
+
 ## Global Constraints
 
 - Keys and passwords are never in git, in a command line, or in printed output.
@@ -67,10 +70,10 @@ GitHub Pages project. Keys live outside every git project.
 - Produces: frozen dataclass `ApkFacts(path: Path, app_id: str, version_code: int, version_name: str, signer: str | None, signer_name: str, debuggable: bool, permissions: frozenset[str], abis: frozenset[str], trackers: frozenset[str], size: int, sha256: str)`; `inspect(path: Path) -> ApkFacts`; `class ApkError(Exception)`.
 - Produces for tests: `samples.sample(name: str) -> Path`, `samples.signed(name: str, dname: str, out: Path) -> Path`.
 
-- [ ] **Step 1: Write `samples.py`.** `sample()` fetches `fdroidserver-2.4.6.tar.gz` from PyPI once into `~/.cache/yiuos-tests/`, refuses it unless its SHA-256 is
+- [x] **Step 1: Write `samples.py`.** `sample()` fetches `fdroidserver-2.4.6.tar.gz` from PyPI once into `~/.cache/yiuos-tests/`, refuses it unless its SHA-256 is
   `7670265ee239665eb8cbaa98839e6e863aca9f2f13a41fd1c26a2cc379e22984`,
   and extracts only the requested file from its `tests/` folder. `signed()` copies a sample and signs it with `apksigner` and a new throwaway key with that certificate name.
-- [ ] **Step 2: Write the failing tests**
+- [x] **Step 2: Write the failing tests**
 
 ```python
 KEY = "32a23624c201b949f085996ba5ed53d40f703aca4989476949cae891022e0ed6"
@@ -102,10 +105,10 @@ def test_finds_trackers_by_class_name(self):
     self.assertEqual(find_trackers(["Lcom/google/zxing/A;", "Lcom/google/android/material/B;"]), set())
 ```
 
-- [ ] **Step 3: Run** `python3 -m unittest tests.store.test_apk -v`. Expected: errors, `No module named 'tools.store.apk'`.
-- [ ] **Step 4: Implement** `inspect` and `find_trackers(classes: Iterable[str]) -> set[str]`. Use androguard for the contents, and `apksigner verify --print-certs --min-sdk-version 29` for the key: any failure means `signer=None`. `abis` comes from `lib/<abi>/`. Tracker prefixes: `com/google/firebase`, `com/google/android/gms`, `com/google/android/play`, `com/google/mlkit`, `com/facebook`, `com/appsflyer`, `com/adjust/sdk`, `com/crashlytics`, `io/sentry`, `com/mixpanel`, `com/amplitude`, `com/flurry`, `com/unity3d/ads`, `com/applovin`, `com/onesignal`.
-- [ ] **Step 5: Run it again.** Expected: 6 tests, `OK`.
-- [ ] **Step 6: Commit** `Read app files for the Store list`
+- [x] **Step 3: Run** `python3 -m unittest tests.store.test_apk -v`. Expected: errors, `No module named 'tools.store.apk'`.
+- [x] **Step 4: Implement** `inspect` and `find_trackers(classes: Iterable[str]) -> set[str]`. Use androguard for the contents, and `apksigner verify --print-certs --min-sdk-version 29` for the key: any failure means `signer=None`. `abis` comes from `lib/<abi>/`. Tracker prefixes: `com/google/firebase`, `com/google/android/gms`, `com/google/android/play`, `com/google/mlkit`, `com/facebook`, `com/appsflyer`, `com/adjust/sdk`, `com/crashlytics`, `io/sentry`, `com/mixpanel`, `com/amplitude`, `com/flurry`, `com/unity3d/ads`, `com/applovin`, `com/onesignal`.
+- [x] **Step 5: Run it again.** Expected: 6 tests, `OK`.
+- [x] **Step 6: Commit** `Read app files for the Store list`
 
 ### Task 2: The refusal rules
 
@@ -115,7 +118,7 @@ def test_finds_trackers_by_class_name(self):
 - Consumes: `ApkFacts`.
 - Produces: `check(facts: ApkFacts, app: App | None, previous: ApkFacts | None, project_files: list[str]) -> list[str]`: plain sentences, empty when the app may be listed. `previous` is the newest version already published. `App` is a dataclass `(id, name, summary, description, source, license, categories, signer: str | None, permissions: dict[str, str])`, defined here.
 
-- [ ] **Step 1: Write the failing tests.** One accepted app returns `[]`. Then one test per row, each changing only that fact and expecting exactly one sentence containing the text:
+- [x] **Step 1: Write the failing tests.** One accepted app returns `[]`. Then one test per row, each changing only that fact and expecting exactly one sentence containing the text:
 
 | Changed fact | The sentence contains |
 | --- | --- |
@@ -134,10 +137,10 @@ def test_finds_trackers_by_class_name(self):
 | `project_files=["signing/release.jks"]` | `signing/release.jks` |
 
   Also: `"signing/README.md"` is accepted; two faults give two sentences; permissions named `<app id>.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, which Android's own library adds, are ignored.
-- [ ] **Step 2: Run** `python3 -m unittest tests.store.test_rules -v`. Expected: errors, no module.
-- [ ] **Step 3: Implement** `check`. Key files end in `.jks`, `.keystore`, `.p12`, `.pfx` or `.bks`.
-- [ ] **Step 4: Run it again.** Expected: `OK`.
-- [ ] **Step 5: Commit** `Refuse unsafe apps before listing`
+- [x] **Step 2: Run** `python3 -m unittest tests.store.test_rules -v`. Expected: errors, no module.
+- [x] **Step 3: Implement** `check`. Key files end in `.jks`, `.keystore`, `.p12`, `.pfx` or `.bks`.
+- [x] **Step 4: Run it again.** Expected: `OK`.
+- [x] **Step 5: Commit** `Refuse unsafe apps before listing`
 
 ### Task 3: The four apps and the recommended apps
 
@@ -146,7 +149,7 @@ def test_finds_trackers_by_class_name(self):
 **Interfaces:**
 - Produces: `load(path: Path) -> Catalog` with `apps: dict[str, App]` and `recommended: list[dict]`; `write_metadata(app: App, versions: list[ApkFacts], out: Path) -> None` writes `out/<app id>.yml`; `yiu_json(catalog, timestamp_ms: int) -> bytes`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
   - `set(load().apps)` equals the four IDs in Global Constraints.
   - `[(r["id"], r["source"]) for r in recommended]` equals the four recommended pairs, in that order, with sources `izzy`, `fdroid`, `fdroid`, `fdroid`.
   - Aurora's `warning` is exactly `F-Droid warns that Aurora sends your app list and phone details to Google. This can be enough to recognise your phone.`
@@ -155,10 +158,10 @@ def test_finds_trackers_by_class_name(self):
   - Every permission has an explanation that is not empty.
   - The written file, read back as YAML, has `AllowedAPKSigningKeys` equal to the app's key, and `CurrentVersionCode` equal to the highest version.
   - `json.loads(yiu_json(c, 5))` equals `{"version": 1, "timestamp": 5, "recommended": [...], "permissions": {app id: {permission: explanation}}}`.
-- [ ] **Step 2: Run** `python3 -m unittest tests.store.test_catalog -v`. Expected: errors, no module.
-- [ ] **Step 3: Implement**, taking names and descriptions from each app's own README, and permissions from its manifest: Scansfer `CAMERA`; What-A-Browser `INTERNET`; Premium English none; Yoinker's nine. Task 1's real app files later show any that libraries add.
-- [ ] **Step 4: Run it again.** Expected: `OK`.
-- [ ] **Step 5: Commit** `Describe the Store's apps`
+- [x] **Step 2: Run** `python3 -m unittest tests.store.test_catalog -v`. Expected: errors, no module.
+- [x] **Step 3: Implement**, taking names and descriptions from each app's own README, and permissions from its manifest: Scansfer `CAMERA`; What-A-Browser `INTERNET`; Premium English none; Yoinker's nine. Task 1's real app files later show any that libraries add.
+- [x] **Step 4: Run it again.** Expected: `OK`.
+- [x] **Step 5: Commit** `Describe the Store's apps`
 
 ### Task 4: Build and sign the list
 
@@ -168,7 +171,7 @@ def test_finds_trackers_by_class_name(self):
 - Consumes: Tasks 1 to 3.
 - Produces: `create_key(folder: Path) -> str` (the key's SHA-256); `build(catalog, apks: list[ApkFacts], key_folder: Path, out: Path, address: str) -> None`; `verify(out: Path, apks: list[ApkFacts], fingerprint: str) -> None`; `class ListError(Exception)`.
 
-- [ ] **Step 1: Write the failing tests** (sample app `com.politedroid`, versions 4, 5 and 6, with a test catalogue)
+- [x] **Step 1: Write the failing tests** (sample app `com.politedroid`, versions 4, 5 and 6, with a test catalogue)
   - `create_key` makes `list.p12`, `password` and `fingerprint`, all with mode `0600`, in a `0700` folder. A second call raises `ListError` and leaves the files unchanged.
   - `build` gives `repo/entry.jar`, `repo/index-v2.json` and `repo/yiu.jar`, and `verify` accepts them.
   - Given versions 4, 5 and 6, only 5 and 6 are in the list and the folder.
@@ -176,10 +179,10 @@ def test_finds_trackers_by_class_name(self):
   - Changing one byte of an app file, of `index-v2.json` or of `yiu.jar` makes `verify` raise. So does a different fingerprint.
   - The password appears in no file under `out` and in no output.
   - A wrong password raises `ListError` with `The list key could not be opened`.
-- [ ] **Step 2: Run** `python3 -m unittest tests.store.test_build_list -v`. Expected: errors, no module.
-- [ ] **Step 3: Implement.** Key: RSA 4096, PKCS12, alias `yiu`, valid 10,000 days, random 32-byte password, given to `keytool` with `-storepass:env`. Work in a temporary folder and move it to `out` only after `verify` passes. `config.yml` uses `keystorepass: {env: YIU_STORE_PASS}`, the same for `keypass`, and `archive_older: 0`. Sign `yiu.jar` with the same key and method as `entry.jar`.
-- [ ] **Step 4: Run it again.** Expected: `OK`.
-- [ ] **Step 5: Commit** `Build and check the signed Store list`
+- [x] **Step 2: Run** `python3 -m unittest tests.store.test_build_list -v`. Expected: errors, no module.
+- [x] **Step 3: Implement.** Key: RSA 4096, PKCS12, alias `yiu`, valid 10,000 days, random 32-byte password, given to `keytool` with `-storepass:env`. Work in a temporary folder and move it to `out` only after `verify` passes. `config.yml` uses `keystorepass: {env: YIU_STORE_PASS}`, the same for `keypass`, and `archive_older: 0`. Sign `yiu.jar` with the same key and method as `entry.jar`.
+- [x] **Step 4: Run it again.** Expected: `OK`.
+- [x] **Step 5: Commit** `Build and check the signed Store list`
 
 ### Task 5: The command
 
@@ -190,7 +193,7 @@ def test_finds_trackers_by_class_name(self):
 - Produces: `main(argv: list[str], ask=input) -> int` with
   `setup`, `check FILE...`, and `publish FILE... --remote URL [--projects DIR]`. Keys are in `~/.yiuos-store` unless `YIU_STORE_KEYS` is set. `--projects` holds the apps' source folders, for the key-file rule. If an app's folder is missing, the command says that this check was skipped.
 
-- [ ] **Step 1: Write the failing tests**, publishing to a bare git folder in a temporary folder
+- [x] **Step 1: Write the failing tests**, publishing to a bare git folder in a temporary folder
   - `check` returns 1 and prints every reason for a refused file, and 0 for a good one.
   - `publish` prints `NAME: new, version X` or `NAME: X to Y`, and any added permission, before asking `Publish this? [y/N]`.
   - Any answer except `y` leaves the remote commit unchanged and returns 1.
@@ -200,18 +203,18 @@ def test_finds_trackers_by_class_name(self):
   - If the push fails, it returns 1, prints `Nothing was published`, and running it again succeeds.
   - If someone published in the meantime, the push is refused (use `--force-with-lease` with the commit it read).
   - With no key folder: `Run setup first`, returns 1, and no key is created.
-- [ ] **Step 2: Run** `python3 -m unittest tests.store.test_publish -v`. Expected: errors, no module.
-- [ ] **Step 3: Implement.** Before trusting published files, run `verify` on them. The new commit has no parent.
-- [ ] **Step 4: Run it again, then** `python3 -m unittest discover -s tests -t .`. Expected: both `OK`.
-- [ ] **Step 5: Commit** `Add the Store publishing command`
+- [x] **Step 2: Run** `python3 -m unittest tests.store.test_publish -v`. Expected: errors, no module.
+- [x] **Step 3: Implement.** Before trusting published files, run `verify` on them. The new commit has no parent.
+- [x] **Step 4: Run it again, then** `python3 -m unittest discover -s tests -t .`. Expected: both `OK`.
+- [x] **Step 5: Commit** `Add the Store publishing command`
 
 ### Task 6: Guide, automatic tests and first real try
 
 **Files:** Create `docs/store/publishing.md`; modify `.github/workflows/devices.yml`, `README.md`
 
-- [ ] **Step 1: Add a second job**, `Test Store list`, that installs `apksigner` and `tools/store/requirements.txt` and runs `python3 -m unittest discover -s tests/store -t .`. Push, and wait for it to pass.
-- [ ] **Step 2: Write the guide** in plain words: install on Windows with WSL; `setup`; copying the key folder to a second place, and what is lost without it; making release files of each app; `check`; `publish`; turning on GitHub Pages; adding the list to F-Droid on a phone with its address and fingerprint.
-- [ ] **Step 3: Commit and push** `Explain how to publish Store apps`
+- [x] **Step 1: Add a second job**, `Test Store list`, that installs `apksigner` and `tools/store/requirements.txt` and runs `python3 -m unittest discover -s tests/store -t .`. Push, and wait for it to pass.
+- [x] **Step 2: Write the guide** in plain words: install on Windows with WSL; `setup`; copying the key folder to a second place, and what is lost without it; making release files of each app; `check`; `publish`; turning on GitHub Pages; adding the list to F-Droid on a phone with its address and fingerprint.
+- [x] **Step 3: Commit and push** `Explain how to publish Store apps`
 - [ ] **Step 4: With the owner.** These need the owner's PC, keys or decision:
   1. Make the `YiuOS-Store` project on GitHub.
   2. Run `setup` and make the backup.
