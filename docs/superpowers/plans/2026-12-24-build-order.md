@@ -5,7 +5,7 @@ change where the work lives and what comes first.
 
 ## Decisions (2026-12-25)
 
-- **Projects:** a new GitHub organization holds YiuOS (moved from the owner's account),
+- **Projects:** the GitHub organization `YiuOS-org` holds YiuOS (moved from the owner's account),
   YiuOS-apps (public, one folder per app) and YiuOS-Store (the signed app list). The
   owner's own apps stay on the owner's account.
 - **Nothing starts until the organization and its projects exist.**

@@ -45,7 +45,7 @@ Stay in the Linux home folder. Folders under `/mnt/c` do not work.
 
 ```bash
 cd ~
-git clone -b claude/os-implementation-orxx3n https://github.com/Ellosan/YiuOS.git
+git clone -b claude/os-implementation-orxx3n https://github.com/YiuOS-org/YiuOS.git
 ```
 
 ## 3. Check, then build
