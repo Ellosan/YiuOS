@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YiuOS: only moving, scaling and fading, which even the Xperia XA1 can draw smoothly. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shareInterpolator="false">
+    <scale android:fromXScale="0.88" android:toXScale="1.0" android:fromYScale="0.88" android:toYScale="1.0" android:pivotX="50%p" android:pivotY="50%p" android:duration="240" android:interpolator="@android:interpolator/decelerate_quint" android:fillEnabled="true" android:fillBefore="true" android:fillAfter="true" />
+    <alpha android:fromAlpha="0.0" android:toAlpha="1.0" android:duration="120" android:startOffset="0" android:interpolator="@android:anim/linear_interpolator" android:fillEnabled="true" android:fillBefore="true" android:fillAfter="true" />
+</set>
