@@ -74,3 +74,19 @@ Changes from the plan:
 
 - Home has an app drawer with a colour bar (approved in Claude Design). Swiping up opens it; search has its own button.
 - The Store tries again after a failed list download, continues one that was cut, and names the list that failed. It was tried on simulated Android 16.
+
+## Motion
+
+- Only move, scale and fade. No blur, and at most two full screens drawn at once.
+- Screens take 280 ms, small changes 160 ms. Things that leave are faster than things that arrive.
+- Nothing is animated while nothing changes, and Android's own switch for animations is followed.
+- Anything on its way out takes no more taps.
+- The drawer is built once, while Home is at rest. Opening it only moves it.
+- `overlay/common/.../res/anim` and the same folder for `hinoki` slide whole screens in the system.
+  They were checked with aapt2 only. They still have to be seen in a built ROM.
+
+## Icons made on the phone
+
+- Home makes a matching icon from the app's own icon, right on the phone. Nothing is sent.
+- Each one is kept for its app version. After an app is removed its icon stays for 20 days, then it is deleted.
+- Apps that have a drawn YiuOS icon keep that one.
