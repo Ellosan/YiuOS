@@ -69,3 +69,8 @@ Changes from the plan:
 - "Tap one, or drag it" became "Tap one to add it": widgets are dragged only after they are on a page.
 - Icons fill a page from the bottom in order. They cannot be left in the middle with gaps.
 - Without the maker's list, the Store recommends Shizuku, Aurora Store, Termux and Hazel by itself.
+
+## Added 2026-12-26
+
+- Home has an app drawer with a colour bar (approved in Claude Design). Swiping up opens it; search has its own button.
+- The Store tries again after a failed list download, continues one that was cut, and names the list that failed. It was tried on simulated Android 16.
